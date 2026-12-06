@@ -6,9 +6,9 @@ metadata:
   platforms: linux, windows
   requires-bins: ffmpeg
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-06"
   tags: ffmpeg, ffprobe, video, audio, convert video, compress video, shrink video, trim, cut, join, concat, merge videos, extract audio, mp3, m4a, mp4, mkv, webm, h264, hevc, av1, crf, gif, webp animation, thumbnail, contact sheet, subtitles, srt, burn subtitles, loudness, normalize audio, loudnorm, lufs, rotation, variable frame rate, hdr to sdr, tonemap, hardware encoding, vaapi, nvenc, qsv, screen recording
-  sources: "FFmpeg 8.0 documentation (ffmpeg, ffmpeg-filters, ffmpeg-formats), EBU R128 / tech 3341; all recipes tested 2026-12-06 with ffmpeg 8.0.1 on Ubuntu 26.04 (Intel UHD 620, iHD 26.1)"
+  sources: "FFmpeg 8.0 documentation (ffmpeg, ffmpeg-filters, ffmpeg-formats), EBU R128 / tech 3341; all recipes tested 2026-12-06 with ffmpeg 8.0.1 on Ubuntu 26.04 (Intel UHD 620, iHD 26.1). Windows 11 23H2, PowerShell 7.7: ffmpeg 9.1 full build (Gyan.FFmpeg), recipes tested in PowerShell 2026-12-06; GPU encoders only in a VM without a GPU"
 ---
 
 # Media processing
