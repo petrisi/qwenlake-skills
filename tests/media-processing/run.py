@@ -203,6 +203,8 @@ def after_rot(r):
     c = streams(o / "rotation-cleared.mp4", "video")[0]
     rot = [x.get("rotation") for x in c.get("side_data_list", []) if "rotation" in x]
     record(f"rotation flag cleared without re-encode ({rot})", rot in ([], [0]))
+    rs = [x.get("rotation") for x in streams(o / "rotation-set.mp4", "video")[0].get("side_data_list", []) if "rotation" in x]
+    record(f"rotation flag set without re-encode ({rs})", rs == [90])
     t = streams(o / "turned.mp4", "video")[0]
     record(f"transpose turns 1280x720 → {t['width']}x{t['height']}", (t["width"], t["height"]) == (720, 1280))
 
@@ -218,10 +220,18 @@ def after_hdr(r):
         return float(x.split("=")[1])
     a, b = sat("naive-hdr.mp4"), sat("out/sdr.mp4")
     record(f"(claim) naive conversion is washed out: saturation {a:.1f} vs tonemapped {b:.1f}", b > a * 1.3)
+    sh(f"{F} -i hdr.mp4 -c copy -bsf:v hevc_metadata=transfer_characteristics=2:colour_primaries=2:matrix_coefficients=2 untagged.mp4", d)
+    chain = "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p"
+    bad = sh(f"{F} -i untagged.mp4 -vf '{chain}' u-bad.mp4", d, check=False)
+    good = sh(f"{F} -i untagged.mp4 -vf 'setparams=color_trc=arib-std-b67:color_primaries=bt2020:colorspace=bt2020nc,{chain}' u-good.mp4", d, check=False)
+    record("(claim) untagged HDR: 'no path between colorspaces'; setparams prefix fixes it", "no path between colorspaces" in bad.stderr and good.returncode == 0 and streams(d / "u-good.mp4", "video")[0].get("color_transfer") == "bt709")
 
 
 def after_problems(r):
     record("deinterlaced, denoised, stabilised written; cropdetect printed a crop", all((o / f).exists() for f in ("deinterlaced.mp4", "denoised.mp4", "stable.mp4")) and "crop=" in r.stdout, r.stdout)
+    sh(f"{F} -f lavfi -i 'color=black:s=640x360,drawbox=x=0:y=80:w=640:h=200:c=white:t=fill' -t 1 bars.mp4", d)
+    exact = sh("ffmpeg -nostdin -i bars.mp4 -vf cropdetect=round=2 -f null - 2>&1 | grep -o 'crop=[0-9:]*' | tail -1", d).stdout.strip()
+    record(f"cropdetect=round=2 exact ({exact})", exact == "crop=640:200:0:80")
 
 
 run_doc("codecs", SKILL / "references/codecs-and-quality.md", d, {1: after_codecs, 2: after_cfr, 3: after_rot, 4: after_hdr, 5: after_problems})
@@ -231,7 +241,7 @@ print("== references/audio.md")
 
 def after_two_pass(r):
     v = lufs("out/talk-norm2.wav", d)
-    record(f"two-pass loudnorm → {v} LUFS", abs(v + 16) <= 0.7)
+    record(f"two-pass loudnorm → {v} LUFS, reported Linear", abs(v + 16) <= 0.7 and "Linear" in r.stdout, r.stdout)
 
 
 def after_silence(r):

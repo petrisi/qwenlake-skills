@@ -10,11 +10,13 @@ exceeding the true-peak limit (then raise TP or lower I).
 mkdir -p out
 ffmpeg -nostdin -i talk.wav -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p' > out/loudness.json
 AF=$(python3 -c "import json; j=json.load(open('out/loudness.json')); print('loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:measured_thresh=%s:offset=%s:linear=true' % (j['input_i'], j['input_tp'], j['input_lra'], j['input_thresh'], j['target_offset']))")
-ffmpeg -nostdin -y -i talk.wav -af "$AF" -ar 48000 out/talk-norm2.wav
+ffmpeg -nostdin -y -i talk.wav -af "$AF:print_format=summary" -ar 48000 out/talk-norm2.wav 2>&1 | grep -E "Normalization Type|Output Integrated"
 ffmpeg -nostdin -i out/talk-norm2.wav -af ebur128=framelog=quiet -f null - 2>&1 | grep -A2 "Integrated loudness"
 ```
 
-For a video, keep the picture: `-i in.mp4 -af "$AF" -ar 48000 -c:v copy -c:a aac -b:a 160k`.
+"Normalization Type: Linear" confirms linear gain ("Dynamic" = fell back). The measured values
+belong to that one file: applying them to other audio gives wrong levels. For a video, keep the
+picture: `-i in.mp4 -af "$AF" -ar 48000 -c:v copy -c:a aac -b:a 160k`.
 
 ## Silence
 

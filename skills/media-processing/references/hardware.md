@@ -1,9 +1,9 @@
 # GPU encoding
 
 GPU encoders are fast and use little CPU or battery, but give **lower quality per size** than
-x264/x265 (measured: H.264 on an Intel UHD 620 at the same file size as x264 `-preset medium`:
-1.3 dB lower PSNR). Use them for speed (long recordings, many files, live), software encoders for
-the best quality per byte.
+x264/x265 (example measurements, H.264 on an Intel UHD 620 vs x264 `-preset medium` at about the
+same size: 1.3 dB lower PSNR on detailed content, 0.2 dB on simple test patterns). Use them for
+speed (long recordings, many files, live), software encoders for the best quality per byte.
 
 ## What can this machine do?
 
@@ -48,6 +48,6 @@ ffmpeg -nostdin -y -init_hw_device qsv=hw -filter_hw_device hw -i in.mp4 -vf "fo
 - QSV on Linux needs Intel's runtime: `libmfx-gen1.2` (Intel VPL) supports 11th-gen (Tiger Lake)
   GPUs and newer; the older Media SDK runtime isn't packaged in current Ubuntu. On older Intel
   GPUs use VA-API: same hardware. ("Failed to set value 'qsv=hw' for option 'init_hw_device'"
-  = no runtime.)
+  = no runtime; "Error creating a MFX session: -9" = runtime present, GPU too old.)
 - These NVENC/QSV commands are not tested here (no capable hardware); check with a test encode.
 - Windows: `h264_nvenc`, `h264_qsv`, `h264_amf` (AMD); macOS: `h264_videotoolbox`.

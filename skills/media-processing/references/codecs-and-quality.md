@@ -7,7 +7,7 @@
 | `libx264` (H.264) | `-crf 23` | 18 (near lossless) - 28 | plays everywhere; `-preset` ultrafast…veryslow |
 | `libx265` (HEVC) | `-crf 28` | 22-32 | ~same quality as x264 CRF-6 at smaller size; add `-tag:v hvc1` for Apple players |
 | `libsvtav1` (AV1) | `-crf 35` | 25-45 | `-preset 6-8` (lower = slower/smaller); browsers, new phones |
-| `libvpx-vp9` (VP9) | `-crf 31 -b:v 0` | 15-40 | **`-b:v 0` is required** for constant quality; WebM with Opus |
+| `libvpx-vp9` (VP9) | `-crf 31 -b:v 0` | 15-40 | `-b:v 0` needed for constant quality up to ffmpeg 7 (default with `-crf` in 8; harmless); WebM with Opus |
 | `aac` (audio) | `-b:a 128k` | 96-192k | MP4/M4A |
 | `libopus` (audio) | `-b:a 96k` | 32k voice - 160k | WebM/MKV/Ogg; best quality per bit |
 
@@ -40,6 +40,7 @@ without re-encoding, set it as an input option:
 
 ```sh
 ffmpeg -nostdin -y -display_rotation 0 -i rotated.mp4 -c copy out/rotation-cleared.mp4
+ffmpeg -nostdin -y -display_rotation 90 -i in.mp4 -c copy out/rotation-set.mp4      # set a flag (90 = counter-clockwise)
 ffmpeg -nostdin -y -i in.mp4 -vf "transpose=1" -c:v libx264 -crf 20 -c:a copy out/turned.mp4   # turn the pixels 90° clockwise
 ```
 
@@ -49,8 +50,8 @@ ffmpeg -nostdin -y -i in.mp4 -vf "transpose=1" -c:v libx264 -crf 20 -c:a copy ou
 ## HDR (iPhone HLG, HDR10) → SDR
 
 Signs: `color_transfer=arib-std-b67` (HLG) or `smpte2084` (PQ), `bt2020`, 10-bit. Converted
-without tone mapping, the result looks **washed out and grey**, and keeps HDR tags that confuse
-players.
+without tone mapping, real HDR footage looks **washed out and grey** (measured on SDR converted to
+HLG: saturation 39 vs 65 tone-mapped), and the file keeps HDR tags that confuse players.
 
 ```sh
 ffmpeg -nostdin -y -i hdr.mp4 -vf "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p" -c:v libx264 -crf 20 -c:a copy out/sdr.mp4
@@ -60,8 +61,11 @@ ffmpeg -nostdin -y -i hdr.mp4 -vf "libplacebo=colorspace=bt709:color_primaries=b
 - Check the result: tags must read `bt709` (ffprobe) and a frame should look natural. `hable` is
   slightly dark; `tonemap=mobius` keeps more brightness. libplacebo (Vulkan, falls back to CPU)
   gives the best result where available.
-- zscale needs to know the input's colours: if it says "no path between colorspaces", the input
-  is untagged: add `tin=…:pin=…:min=…` (e.g. `tin=arib-std-b67:pin=bt2020:min=bt2020nc`).
+- zscale needs to know the input's colours: "no path between colorspaces" means the input is
+  untagged (ffprobe shows `unknown`). Tag the frames first by putting
+  `setparams=color_trc=arib-std-b67:color_primaries=bt2020:colorspace=bt2020nc,` (HLG; PQ:
+  `color_trc=smpte2084`) at the start of the filter chain. Giving zscale only `tin/pin/min` is not
+  enough (its outputs still default to the unknown input values).
 - Dolby Vision from iPhones (profile 8.4) has an HLG base layer, so the same recipe is reported to
   work (not tested here: check a frame).
 
@@ -70,7 +74,7 @@ ffmpeg -nostdin -y -i hdr.mp4 -vf "libplacebo=colorspace=bt709:color_primaries=b
 ```sh
 ffmpeg -nostdin -y -i interlaced.mp4 -vf bwdif -c:v libx264 -crf 20 -c:a copy out/deinterlaced.mp4   # TV/camcorder "comb" lines
 ffmpeg -nostdin -y -i in.mp4 -vf hqdn3d -c:v libx264 -crf 20 -c:a copy out/denoised.mp4
-ffmpeg -nostdin -i in.mp4 -vf cropdetect -t 5 -f null - 2>&1 | grep -o "crop=[0-9:]*" | tail -1     # find black bars
+ffmpeg -nostdin -i in.mp4 -vf cropdetect=round=2 -t 5 -f null - 2>&1 | grep -o "crop=[0-9:]*" | tail -1   # find black bars (round=2: exact; default rounds to 16)
 ffmpeg -nostdin -y -i shaky.mp4 -vf vidstabdetect=result=out/transforms.trf -f null -
 ffmpeg -nostdin -y -i shaky.mp4 -vf vidstabtransform=input=out/transforms.trf:smoothing=10,unsharp=5:5:0.8 -c:v libx264 -crf 20 -c:a copy out/stable.mp4
 ```
