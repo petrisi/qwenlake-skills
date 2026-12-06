@@ -4,9 +4,10 @@
   ~700 MB in `~/.cache/ms-playwright` with the bundled ffmpeg for videos).
 - `npx playwright install-deps` (or `install --with-deps`) installs system libraries with sudo.
   Its package list targets the officially supported releases (Ubuntu 22.04/24.04, Debian 12/13): on
-  newer ones it can be wrong — on Ubuntu 26.04 it reported 29 "missing" packages of which 19 were
-  installed and some were 32-bit (`:i386`). **Run `--dry-run` first**, check with `dpkg -l`, and
-  install only what is really missing. A desktop system usually runs headless Chromium without it;
+  newer ones it can be wrong — on Ubuntu 26.04 its list (29 packages for `chromium`, 77 for all
+  browsers) included packages that were already installed and 32-bit (`:i386`) ones. **Run
+  `install-deps --dry-run chromium` first**, check with `dpkg -l`, and install only what is really
+  missing. A desktop system usually runs headless Chromium without it;
   for pages in Chinese, Japanese, Thai etc. install fonts (`fonts-noto-cjk`, `fonts-wqy-zenhei`,
   `fonts-ipafont-gothic`, `fonts-tlwg-loma-otf`).
 - Servers without a display run headless (the default). For `--headed` on a server, start it under
@@ -26,7 +27,7 @@ podman run --rm --userns=keep-id --network host --ipc host -v "$PWD":/work:Z -w 
 - `--network host` lets the tests reach a server on the host (or let `webServer` start it inside).
 - `--ipc host` (or `--shm-size=1g`) avoids Chromium crashes from the small default shared memory.
 - Generate **and** check baselines with this same command, locally and in CI. Baselines made on the
-  host fail inside it (different fonts and rendering) and vice versa.
+  host can fail inside it (and vice versa) whenever fonts resolve or render differently.
 - Rootless Podman leaves no service behind; `podman rmi <image>` removes it.
 
 ## Linux: Python equivalents

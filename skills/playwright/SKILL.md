@@ -4,6 +4,7 @@ description: Test and automate web pages and web apps in a real browser with Pla
 compatibility: Node.js 20+ (or Python 3.10+); Playwright downloads its own browsers (~130 MB Chromium download).
 metadata:
   platforms: linux, windows
+  requires-bins: npx|python3
   verified-linux: "2026-12-06"
   verified-windows: "no"
   tags: playwright, e2e, end-to-end test, browser automation, web testing, web app, locator, getbyrole, toHaveScreenshot, visual regression, aria snapshot, trace viewer, codegen, playwright cli, headless chromium, form, login, storageState, network mock, page.route, test agents
@@ -18,7 +19,7 @@ metadata:
 |---|---|
 | Look at or try something in a page, step by step | **`npx playwright cli`** — a browser session: `snapshot` gives element refs, then `click e9`, `fill e6 "…"`, `screenshot` |
 | A one-off check, screenshot or PDF from a script | a short Node or Python script (`chromium.launch()`, section 6) |
-| Tests that live in the project | **`@playwright/test`**: specs, `playwright.config.ts`, HTML report, traces |
+| Tests that live in the project | **`@playwright/test`**: specs, `playwright.config.ts`, reports, traces |
 | Turn an exploration into a test | `playwright cli` `recording-start` … `recording-stop` (prints code), or `npx playwright codegen URL`; then clean it up |
 
 ## 2. Setup
@@ -82,6 +83,9 @@ test("sign in shows a welcome message", async ({ page }) => {
   `playwright.config.ts` starts and stops it, so no background server is left running.
 - Run: `npx playwright test`, one test: `-g "sign in"`, watch: `--headed`, step through: `--debug`,
   explore: `--ui`.
+- Reports: the default reporter prints a list (`dot` when `CI` is set) and writes **no** HTML report.
+  For one: `reporter: [["list"], ["html", { open: "never" }]]` in the config (or `--reporter=html`),
+  then `npx playwright show-report`.
 
 ## 5. Structure and visual checks
 
@@ -91,9 +95,12 @@ test("sign in shows a welcome message", async ({ page }) => {
   A missing baseline is written and the test **fails** (default mode); `--update-snapshots=missing`
   writes missing ones and passes (1.64+); `--update-snapshots` rewrites all — only after looking at
   the change. Mask dynamic parts (`mask: [locator]`), set `maxDiffPixelRatio` sparingly.
-- **Baselines depend on the machine**: the same page in the same Playwright version rendered on
-  Ubuntu 26.04 at 360×153 px and in the official container at 360×151 px (2,096 pixels different).
-  Create and check baselines in one pinned environment (platform notes: container image).
+- **Baselines can depend on the machine**: font resolution and text rendering differ between
+  systems. A card using DejaVu Sans rendered at 360×153 px on Ubuntu 26.04 and 360×151 px in the
+  official container (2,096 pixels different, so the host baseline failed there); a card using
+  Arial, which resolves to Liberation Sans in both, matched pixel for pixel. Since you can't
+  predict it per page, create and check baselines in one pinned environment (platform notes:
+  container image).
 - Whether something *looks* right (layout, overlap, contrast): take a screenshot and look at it
   with the vision model, with a concrete checklist.
 
@@ -101,7 +108,8 @@ test("sign in shows a welcome message", async ({ page }) => {
 
 - Failures: `use: { trace: "retain-on-failure" }` (or `"on-first-retry"`), then
   `npx playwright show-trace <trace.zip>`; the failure output also names `error-context.md` (page
-  snapshot at failure) — read it first. `npx playwright show-report` for the HTML report.
+  snapshot at failure) — read it first. `npx playwright show-report` opens the HTML report if one is
+  configured (section 4).
 - Network: `await page.route("**/api/items.json", r => r.fulfill({ json: [...] }))` to mock;
   `page.waitForResponse(url)` instead of sleeping; `context.setOffline(true)`.
 - One-off script (Node ESM; Python is the same with `sync_playwright`). Save it **inside** a folder
