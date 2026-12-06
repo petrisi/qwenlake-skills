@@ -39,9 +39,14 @@ def zone(spec):
     if m:
         d = timedelta(hours=int(m[2]), minutes=int(m[3]))
         return timezone(-d if m[1] == "-" else d)
-    from zoneinfo import ZoneInfo
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-    return ZoneInfo(spec)
+    try:
+        return ZoneInfo(spec)
+    except ZoneInfoNotFoundError:
+        # Windows Python has no time zone database of its own.
+        sys.exit(f"time zone {spec!r} not found: install the database (python -m pip install --user tzdata) "
+                 "or give a fixed offset such as +02:00 (no daylight saving changes)")
 
 
 def numbered(title, n):
@@ -69,7 +74,20 @@ def main():
     # existing metadata, one exiftool call
     have = {}
     if media:
-        out = subprocess.run(["exiftool", "-j", "-q", "-q", "-r", "-api", "QuickTimeUTC", "-DateTimeOriginal", "-QuickTime:CreateDate", "-GPSLatitude", "-GPSCoordinates", a.dir], capture_output=True, text=True).stdout
+        cmd = ["exiftool", "-j", "-q", "-q", "-api", "QuickTimeUTC", "-DateTimeOriginal", "-QuickTime:CreateDate", "-GPSLatitude", "-GPSCoordinates"]
+        argfile = None
+        if os.name == "nt":
+            # exiftool for Windows can't scan folders with non-ASCII names: give it the list in a UTF-8 argfile.
+            import tempfile
+            argfile = tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False)
+            argfile.write("\n".join(os.path.join(r, f) for r, fs in media.items() for f in fs) + "\n")
+            argfile.close()
+            cmd += ["-charset", "FileName=utf8", "-@", argfile.name]
+        else:
+            cmd += ["-r", a.dir]
+        out = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace").stdout
+        if argfile:
+            os.unlink(argfile.name)
         for r in json.loads(out or "[]"):
             dated = bool(r.get("DateTimeOriginal")) or (bool(r.get("CreateDate")) and not str(r.get("CreateDate")).startswith("0000"))
             have[os.path.normpath(r["SourceFile"])] = (dated, "GPSLatitude" in r or "GPSCoordinates" in r)
@@ -112,7 +130,7 @@ def main():
                 continue
             matched.add(p)
             dated, located = have.get(os.path.normpath(p), (False, False))
-            row = {"SourceFile": p}
+            row = {"SourceFile": p.replace(os.sep, "/")}  # exiftool matches forward slashes, also on Windows
             if a.overwrite or not dated:
                 if os.path.splitext(f)[1].lower() in VIDEO:
                     row["QuickTime:CreateDate"] = utc.strftime("%Y:%m:%d %H:%M:%S+00:00")
@@ -128,6 +146,7 @@ def main():
                 rows.append(row)
 
     cols = ["SourceFile", "DateTimeOriginal", "OffsetTimeOriginal", "QuickTime:CreateDate", "GPSLatitude", "GPSLatitudeRef", "GPSLongitude", "GPSLongitudeRef", "Keys:GPSCoordinates"]
+    sys.stdout.reconfigure(encoding="utf-8", newline="")  # UTF-8 for exiftool; no \r\r\n rows on Windows
     w = csv.DictWriter(sys.stdout, fieldnames=cols)
     w.writeheader()
     w.writerows(rows)
