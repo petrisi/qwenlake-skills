@@ -23,7 +23,7 @@ never on the raw byte stream. Wait for conditions, never for fixed times.
 | Need | Tool |
 |---|---|
 | Drive any terminal program step by step, check text/colours/exit code, screenshot | **tui-test CLI** (sessions persist across commands) |
-| Test suite in the project's language | **tui-test library** (Python `pip install tui-test`, JS `@microsoft/tui-test`, Rust, Go) |
+| Test suite in the project's language | **tui-test library** (Python `pip install tui-test`, JS `@microsoft/tui-test`, Go; the crates.io crate named `tui-test` is an unrelated project) |
 | tui-test cannot be installed (locked-down server) | **tmux** (`send-keys` / `capture-pane`), or **pexpect** for line-based prompts (+ **pyte** for a screen grid) |
 | A demo GIF/PNG from a script | **VHS** tape (tui-test's own `tape` command arrives after 0.1.1) or `tui-test record` |
 | You develop the app | also its framework's harness: ratatui `TestBackend` + snapshot tests, Textual `App.run_test()` / Pilot, Bubble Tea `teatest` — fastest and exact |
@@ -57,9 +57,10 @@ tui-test --session $S close                   # always; `tui-test sessions` list
   status yourself — `submit 'mycmd; echo "EXIT=$?"'` then `expect text "EXIT=0"`.
 - **Colours**: `--fg`/`--bg` take ANSI indexes (`1` red, `2` green, `3` yellow, `4` blue …, 0–255),
   `#rrggbb` or `r,g,b`, not names. `cells X Y W H` shows the exact attributes of screen cells.
-- Recording: `record start out.gif --fps 10` … `record stop` (also `.mp4`, `.apng`, `.cast`).
+- Recording: `record start out.gif --fps 10` … `record stop` (also `.apng`, `.cast`; GIF, APNG,
+  cast, PNG and SVG need nothing else, **`.mp4` needs ffmpeg** on PATH).
 - Several matches or repeated words: narrow with `--after-text "Header"` / `--before-text`,
-  `--nth`, or `--match unique`.
+  `--nth N` (zero-based: `--nth 0` is the first match), or `--match unique`.
 
 ## 4. Make runs repeatable
 
@@ -72,6 +73,8 @@ tui-test --session $S close                   # always; `tui-test sessions` list
 ## 5. Waiting, keys and assertions
 
 - After each key, **wait for the app's reaction** (`expect text`, `wait idle`) before the next key.
+- `wait idle` only detects a short quiet gap: a screen that redraws every few hundred ms (clocks,
+  slow spinners) can pass it mid-update. For such screens assert on the stable text you need.
   Fast repeated keys can arrive while the app is still busy (e.g. a "press Ctrl+C again" prompt).
 - Assert on text that is **unique to the state**: htop's footer always shows "F2Setup", so "Setup"
   never disappears — use a word only the Setup screen shows ("Categories"). Read `text` first.

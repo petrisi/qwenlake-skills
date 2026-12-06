@@ -53,15 +53,32 @@ c.expect(pexpect.EOF); c.close(); assert c.exitstatus == 0
 ```
 
 For full-screen apps feed the output into a pyte screen and assert on `screen.display` (a list of
-row strings): `screen = pyte.Screen(80, 24); stream = pyte.ByteStream(screen)`, then repeatedly
-`stream.feed(child.read_nonblocking(65536, timeout=0.2))` until the expected text appears.
+row strings). `ByteStream` takes bytes, so spawn the child **without** `encoding`, and catch both
+timeouts and the end of output:
+
+```python
+import pexpect, pyte, time
+screen = pyte.Screen(80, 24); stream = pyte.ByteStream(screen)
+child = pexpect.spawn("myapp", dimensions=(24, 80), env={"TERM": "xterm-256color", "LANG": "C.UTF-8", "PATH": "/usr/bin:/bin"})
+deadline = time.time() + 10
+while time.time() < deadline and not any("Ready" in row for row in screen.display):
+    try:
+        stream.feed(child.read_nonblocking(65536, timeout=0.2))
+    except pexpect.TIMEOUT:
+        pass
+    except pexpect.EOF:
+        break                                  # the app exited
+assert any("Ready" in row for row in screen.display)
+```
 Packages: `python3-pexpect python3-pyte` (Debian/Ubuntu) or `pip install pexpect pyte`.
 
 ## Linux: VHS tapes (scripted demo GIFs)
 
 VHS 2 (December 2026) renders the terminal itself: it **no longer needs ttyd or a browser**
 (older guides say otherwise). Install from the GitHub release (`vhs_<ver>_Linux_x86_64.tar.gz`,
-check it against `checksums.txt`) or `go install charm.land/vhs/v2@latest`.
+check it against `checksums.txt`) or `go install charm.land/vhs/v2@latest`. It still needs
+**ffmpeg** on PATH for its GIF/MP4 output ("ffmpeg is not installed" otherwise; `apt install
+ffmpeg`). Without ffmpeg, make the GIF with `tui-test record` instead.
 
 ```text
 Output "demo.gif"

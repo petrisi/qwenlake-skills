@@ -78,6 +78,16 @@ check tt-record-gif bash -c '
 # Tapes: `tui-test tape` arrives after 0.1.1; VHS 2 (no ttyd/Chrome) runs them today.
 check vhs-tape bash -c 'cd /tmp && vhs /t/demo.tape >/out/vhs.log 2>&1 && test -s /out/tape.gif && test -s /out/tape.png'
 
+# Dependency facts the skill states: tui-test GIFs need no ffmpeg, its MP4 does; VHS needs ffmpeg.
+nof=$(mktemp -d); for b in bash sh sleep cat printf; do ln -s "$(command -v $b)" "$nof/$b"; done
+check tt-gif-without-ffmpeg bash -c "
+  TT() { env PATH=$nof /opt/tui-test/tui-test --session noff \"\$@\"; }
+  TT run --cols 40 --rows 5 -- sh -c 'echo hi; sleep 20' >/dev/null &&
+  ! TT record start /out/x.mp4 >/dev/null 2>&1 &&
+  TT record start /out/noff.gif >/dev/null && sleep 1 && TT record stop >/dev/null; rc=\$?
+  TT kill >/dev/null 2>&1; TT close >/dev/null; test -s /out/noff.gif && exit \$rc"
+check vhs-needs-ffmpeg bash -c "cd /tmp && env PATH=$nof /opt/tui-test/vhs /t/demo.tape 2>&1 | grep -q 'ffmpeg is not installed'"
+
 echo "== fallback: tmux"
 check tmux-drive bash -c '
   sock=t-$$; tmux -L $sock -f /dev/null new-session -d -s app -x 100 -y 30 "htop" &&

@@ -36,6 +36,19 @@ else
   echo "  FAIL  documented-tmux-recipe (see $out/tmux-recipe.log)"; status=1
 fi
 
+# The documented pexpect + pyte snippet (platform/linux.md), run verbatim in the container.
+python3 - "$here/../../skills/tui-testing/platform/linux.md" > "$out/pyte-snippet.py" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+block = s.split("feed the output into a pyte screen")[1].split("```python")[1].split("```")[0]
+print(block.replace('pexpect.spawn("myapp"', 'pexpect.spawn("python3 /t/ready_app.py"'))
+PY
+if podman run --rm --userns=keep-id -v "$out":/out:Z -v "$here":/t:ro,Z "$image" python3 /out/pyte-snippet.py >"$out/pyte-snippet.log" 2>&1; then
+  echo "  ok    documented-pyte-snippet"
+else
+  echo "  FAIL  documented-pyte-snippet (see $out/pyte-snippet.log)"; status=1
+fi
+
 echo "== host"
 if command -v qwenlake >/dev/null; then
   S=qwenlake-dogfood-$$
