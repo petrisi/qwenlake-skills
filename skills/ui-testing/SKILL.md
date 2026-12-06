@@ -15,8 +15,8 @@ metadata:
 
 | The interface is… | Skill | Drives it through |
 |---|---|---|
-| a web page or web app (also Electron *content* when you control the build) | **playwright** | the browser (DOM, accessibility tree) |
-| a native desktop window (GTK, Qt, Electron app, Windows apps) | **desktop-ui-automation** | the accessibility API (AT-SPI, UI Automation) |
+| a web page or web app; an Electron app you can launch yourself | **playwright** | the browser (DOM, accessibility tree); Electron via its experimental `_electron` API |
+| a native desktop window (GTK, Qt, an installed Electron app, Windows apps) | **desktop-ui-automation** | the accessibility API (AT-SPI, UI Automation) |
 | a terminal program (full-screen TUI or prompts) | **tui-testing** | a terminal emulator (tui-test, tmux, pexpect) |
 | any screen, for a picture or clip of what it looks like | **screen-capture** | screenshots and recordings |
 
@@ -29,6 +29,7 @@ that opens a web dashboard: tui-testing for the CLI part, playwright for the das
    effect (status message, list content, exit code). Robust; the default.
 2. **Structure** — accessibility-tree snapshots (playwright `toMatchAriaSnapshot`, an AT-SPI `tree`
    excerpt, a terminal text snapshot). Catches missing or reordered elements; machine-independent.
+   (They also check text, which is why the tool skills prefer them over pixel baselines.)
 3. **Pixels** — screenshot baselines only for what must look exactly right (a chart, a brand card),
    in one pinned environment, with dynamic parts masked. Fonts and rendering differ per machine.
 4. **Looks** — layout, overlap, truncation, contrast: take a screenshot and check it with the vision
@@ -51,7 +52,8 @@ that opens a web dashboard: tui-testing for the CLI part, playwright for the das
 
 ## 4. Flaky tests: diagnose, don't paper over
 
-Run the test several times (`--repeat-each`, a loop) and compare failures. Usual causes: acting
+Run the test several times (Playwright: `--repeat-each=20`; other tools: a shell loop) and compare
+failures. Usual causes: acting
 before the UI is ready (add a wait for the real condition), assertions on transient text,
 animations, shared state between tests, timing of the backend, machine-dependent rendering. Fix the
 cause. Do not add sleeps, retries that hide real bugs, or looser assertions just to get green.

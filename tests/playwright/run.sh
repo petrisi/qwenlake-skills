@@ -68,6 +68,14 @@ PY
   fi
 )
 [ $? -eq 0 ] || status=1
+echo "== Electron (opt-in: RUN_ELECTRON=1; downloads Electron ~100 MB into the output folder)"
+if [ "${RUN_ELECTRON:-}" = 1 ]; then
+  edir="$out/electron"; mkdir -p "$edir"; cp "$here/electron/main.js" "$here/electron/e.spec.mjs" "$edir/"
+  if (cd "$edir" && npm init -y >/dev/null && npm i -D -s electron @playwright/test@1.65.2 >/dev/null 2>&1 &&
+      timeout 180 xvfb-run -a npx -s playwright test e.spec.mjs --reporter=list >"$out/electron.log" 2>&1); then ok "Electron app driven via _electron (fill, click, status, app.evaluate)"; else fail "Electron (see $out/electron.log)"; fi
+else
+  echo "  skip  Electron (set RUN_ELECTRON=1)"
+fi
 if "$here/project/node_modules/.bin/playwright" cli list 2>/dev/null | grep -q "skilltest"; then fail "cli session left open"; fi
 echo "outputs: $out (scratch: $scratch)"
 exit $status

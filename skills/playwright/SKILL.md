@@ -89,8 +89,8 @@ test("sign in shows a welcome message", async ({ page }) => {
 
 ## 5. Structure and visual checks
 
-- **Accessibility-tree snapshots first**: `await expect(region).toMatchAriaSnapshot(yaml)` checks
-  structure and text, and is the same on every machine.
+- **Accessibility-tree snapshots before pixel baselines**: `await expect(region).toMatchAriaSnapshot(yaml)`
+  checks structure and text, and is the same on every machine.
 - **Screenshot baselines** (`await expect(locator).toHaveScreenshot("card.png")`) compare pixels.
   A missing baseline is written and the test **fails** (default mode); `--update-snapshots=missing`
   writes missing ones and passes (1.64+); `--update-snapshots` rewrites all — only after looking at
@@ -118,7 +118,33 @@ test("sign in shows a welcome message", async ({ page }) => {
   `const b = await chromium.launch(); const p = await b.newPage(); await p.goto(url);
   await p.screenshot({ path: "page.png", fullPage: true }); await p.pdf({ path: "page.pdf" }); await b.close();`
 
-## 7. Recent changes (1.63-1.65) that explain surprises
+## 7. Electron apps (experimental `_electron` API)
+
+When you can start the app yourself (its `main.js` or the packaged executable), Playwright drives its
+windows like pages:
+
+```ts
+import { test, expect, _electron as electron } from "@playwright/test";
+test("save a note", async () => {
+  const app = await electron.launch({ args: ["main.js"] });   // or { executablePath: "/path/to/app" }
+  const win = await app.firstWindow();
+  await win.getByLabel("Title").fill("Groceries");
+  await win.getByRole("button", { name: "Save" }).click();
+  await expect(win.getByRole("status")).toHaveText("Saved Groceries");
+  console.log(await app.evaluate(({ app }) => app.getVersion()));   // main-process code
+  await app.close();
+});
+```
+
+- Needs a display: on servers run under `xvfb-run -a npx playwright test`.
+- The npm `electron` package's `chrome-sandbox` is not set up on Linux: running `npx electron`
+  directly aborts ("SUID sandbox helper … owned by root and has mode 4755"); the Playwright-launched
+  test above worked as is (Electron 45, Playwright 1.65.2). Don't chmod/chown in `node_modules`
+  without the user's OK.
+- Installed Electron apps you can't relaunch with Playwright: desktop-ui-automation (AT-SPI, with
+  the app's accessibility switched on).
+
+## 8. Recent changes (1.63-1.65) that explain surprises
 
 - **1.65**: `click`/`fill`/`check`/… wait until the element is not `inert` (an action inside an inert
   section now times out); TypeScript class fields follow `useDefineForClassFields` — a page-object
@@ -131,7 +157,7 @@ test("sign in shows a welcome message", async ({ page }) => {
 - **1.63**: test locks, locating across frames, visible-only locators, aria and screen snapshots in
   traces. **1.62**: `npx playwright cli` and `npx playwright mcp` bundled.
 
-## 8. Test agents: plan → generate → heal
+## 9. Test agents: plan → generate → heal
 
 Playwright's test agents (`npx playwright init-agents --loop=vscode|claude|codex|opencode`) split
 test creation into three steps; follow the same loop with the tools above:
@@ -145,7 +171,7 @@ test creation into three steps; follow the same loop with the tools above:
    the app changed legitimately, report a bug if the app is wrong. Never "fix" by adding sleeps or
    loosening assertions until they pass.
 
-## 9. Safety
+## 10. Safety
 
 - Test local or staging environments. Real accounts, purchases, messages or deletions only when the
   user explicitly asks.
