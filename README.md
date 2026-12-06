@@ -1,0 +1,51 @@
+# qwenlake-skills
+
+Skills for [qwenlake](https://github.com/petrisi/qwenlake) in the
+[Agent Skills](https://agentskills.io) format: procedures and tool knowledge for development,
+design and media, and systems management on Linux and Windows.
+
+```sh
+qwenlake skill sync      # clone or update this pack
+qwenlake skill list      # skills available on this machine
+```
+
+The skills are plain `SKILL.md` folders and can be used by other Agent Skills compatible tools;
+the OS-specific parts and metadata below are qwenlake conventions.
+
+## Layout
+
+```
+skills/<name>/
+  SKILL.md              # what, when, procedure, safety, verification (OS-neutral)
+  platform/linux.md     # Linux commands and pitfalls (appended on Linux)
+  platform/windows.md   # Windows commands and pitfalls (appended on Windows)
+  references/           # optional depth, linked from SKILL.md
+  scripts/              # optional helpers (.sh and .ps1 pairs)
+tests/<name>/           # scenario tests (run in throwaway containers or VMs)
+eval/queries.toml       # retrieval eval: realistic requests → expected skill
+```
+
+## Metadata (string values)
+
+| Key | Meaning |
+|---|---|
+| `tags` | comma-separated search keywords |
+| `platforms` | `linux, windows`; the skill is hidden on other OSes |
+| `requires-bins`, `requires-bins-linux`, `requires-bins-windows` | executables; `a\|b` = either |
+| `requires-env` | environment variables needed |
+| `verified-linux`, `verified-windows` | date tested on that OS, or `no` |
+| `sources` | official docs the skill is based on, with the date checked |
+
+## Quality bar
+
+- Based on current official documentation; sources and date recorded in the skill.
+- Retrieval eval: realistic requests find the skill (`qwenlake eval skills --library skills --set eval/queries.toml`).
+- Scenario tests on Linux in throwaway environments (rootless Podman, Incus); Windows parts are
+  written from documentation and marked `verified-windows: no` until tested on Windows.
+- Safety: dry runs and backups before destructive steps; a verification step for every procedure.
+
+## Skills
+
+| Skill | Area | Linux | Windows |
+|---|---|---|---|
+| (in progress) | | | |
