@@ -132,3 +132,29 @@ expect = "ui-testing"
 [[case]]
 query = "which tool should I use to automate testing of my app's interface"
 expect = "ui-testing"
+
+# image-processing
+[[case]]
+query = "resize all images in this folder to 1600 px wide and convert them to webp"
+expect = "image-processing"
+[[case]]
+query = "make a favicon.ico from my logo"
+expect = "image-processing"
+[[case]]
+query = "turn these animation frames into a sprite sheet for my game"
+expect = "image-processing"
+[[case]]
+query = "remove the white border around the generated image and make it 1200x630"
+expect = "image-processing"
+[[case]]
+query = "the photo is too dark and has a blue tint, can you fix it"
+expect = "image-processing"
+[[case]]
+query = "magick says cache resources exhausted on a big tiff"
+expect = "image-processing"
+[[case]]
+query = "compress these PNGs for the website without visible quality loss"
+expect = "image-processing"
+[[case]]
+query = "convert iphone heic photos to jpg"
+expect = "image-processing"
