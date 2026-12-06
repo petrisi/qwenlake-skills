@@ -28,8 +28,11 @@ exiftool -r -q -q -if 'not $DateTimeOriginal and (not $CreateDate or $CreateDate
 - `--tz`: the zone where the photos were taken (default: this computer's). Writes
   `DateTimeOriginal` + `OffsetTimeOriginal` for images, `QuickTime:CreateDate` (UTC) for videos,
   and GPS unless 0,0. Fills only missing values; `--overwrite` makes Google's values win.
-- `-r` is required (the export is nested); "No SourceFile … in imported CSV" lines are files
-  without sidecar (listed by the script too).
+- `-r` is required (the export is nested). The CSV's `SourceFile` paths must match the paths
+  exiftool sees: run the import from the same folder, against the same folder name the CSV was
+  made from. Copy the export first and generate the CSV from the copy; a renamed copy updates
+  0 files and reports "No SourceFile … in imported CSV" for every file. With matching paths those
+  lines mean files without a sidecar (the script lists them too).
 - Then sort with the normal rename (SKILL.md section 5); leave the JSON files behind.
 
 ## iCloud Photos

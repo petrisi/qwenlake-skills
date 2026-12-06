@@ -29,7 +29,7 @@ section 2) and ask the user. `import-log.txt` maps old to new names; keep it wit
 mkdir -p share && cp album/* share/
 exiftool -q -overwrite_original -all= --icc_profile:all -tagsfromfile @ -Orientation -ext jpg -ext jpeg -ext heic -ext png share
 exiftool -q -overwrite_original -location:all= share       # also covers videos
-exiftool -r -a -G1 -s -location:all -Model -SerialNumber share   # expect nothing
+exiftool -r -a -G1 -s -location:all -Model -SerialNumber share   # expect no tag lines ("No writable tags set" above is harmless)
 ```
 
 To keep the capture date (but nothing personal): add `-tagsfromfile @ -DateTimeOriginal` after

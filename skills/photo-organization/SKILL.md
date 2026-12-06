@@ -1,6 +1,6 @@
 ---
 name: photo-organization
-description: Organise photo and phone-video collections with exiftool - find the real capture date (EXIF vs QuickTime UTC vs file names vs file times), fill missing dates, rename and sort into year/month folders without losing files, keep Live Photo pairs and sidecars together, fix wrong camera clocks and time zones, remove location before sharing, add locations from a GPS track, find exact and near-duplicate photos, write keywords and ratings, and repair Google Takeout and iCloud exports. Not for changing pixels - resize, convert, crop, enhance (image-processing) - or editing videos (media-processing).
+description: Organise photo and phone-video collections with exiftool - find the real capture date (EXIF vs QuickTime UTC vs file names vs file times), fill missing dates, rename and sort into year/month folders without losing files, keep Live Photo pairs and sidecars together, fix wrong camera clocks and time zones, remove location before sharing, add locations from a GPS track, find exact and near-duplicate photos, write keywords and ratings, and repair Google Takeout exports (iCloud export guidance). Not for changing pixels - resize, convert, crop, enhance (image-processing) - or editing videos (media-processing).
 compatibility: exiftool 12+ (13.50 tested); jdupes or rmlint for exact duplicates; Python 3 with Pillow for the scripts.
 metadata:
   platforms: linux, windows
@@ -118,7 +118,7 @@ exiftool -q -overwrite_original '-FileModifyDate<DateTimeOriginal' -ext jpg -r d
 ```sh
 exiftool -q -overwrite_original -location:all= share/                                  # remove every location tag
 exiftool -q -overwrite_original -all= --icc_profile:all -tagsfromfile @ -Orientation share/   # remove all metadata
-exiftool -r -a -G1 -s -location:all share/                                             # verify: must print nothing
+exiftool -r -a -G1 -s -location:all share/                                             # verify: no tag lines, only the summary
 exiftool -q -overwrite_original -geotag track.gpx '-geotime<${DateTimeOriginal}+02:00' -ext jpg -r dump   # add GPS
 ```
 
@@ -126,6 +126,7 @@ exiftool -q -overwrite_original -geotag track.gpx '-geotime<${DateTimeOriginal}+
   XMP place names (`City`). `-location:all=` removes all of them and keeps orientation.
 - Removing all metadata must keep `Orientation` (else phone photos turn sideways) and the ICC
   profile (else colours shift): the second line does both. Do it on copies made for sharing.
+  Files without an orientation tag print "No writable tags set" there: harmless, still stripped.
 - `-geotag` matches photo times to the track's UTC times; without `-geotime` it assumes this
   computer's time zone, so give the zone the photos were taken in. Points more than 30 min from a
   track point are left untagged (`-api GeoMaxIntSecs`).
@@ -146,11 +147,13 @@ python3 "<skill dir>/scripts/near-dupes.py" dump            # near-duplicates (r
   list the folder to keep first. Merging into an archive: `rmlint new // archive -k -m` (`-k`
   keeps everything after `//`, `-m` lists only files in `new` that already exist in `archive`).
 - `scripts/near-dupes.py` (Pillow, read-only) finds resized, recompressed (messenger) and lightly
-  edited copies: 64-bit difference hashes, threshold 10. Measured: half-size quality-70 copy
+  edited copies: 64-bit difference hashes, threshold 10. Example measurements (they vary with image content): half-size quality-70 copy
   distance 0-1, colour edit 2, HEIC at 60 % size 4, 10 % crop 10, different photos 28-30. Not rotated or heavily cropped
   copies. It suggests a keeper (most pixels, has capture date, oldest); `--csv` for a table.
-- czkawka (`czkawka_cli image`) is a faster alternative for huge libraries, but in tests its
-  presets missed messenger copies unless `-z Triangle -s Medium`; check its results.
+- czkawka (`czkawka_cli image`) is faster on huge libraries, but its results depend on the
+  images: in two test sets its presets missed messenger copies, and the flags that fixed one set
+  (`-z Triangle -s Medium`) did not fix the other (`-c 8` did). Use it only as a first pass and
+  check pairs with `near-dupes.py`.
 - Keep the original resolution with full metadata; messenger copies (`-WA`, `IMG-…`) lost both.
 
 ## 9. Keywords and ratings
