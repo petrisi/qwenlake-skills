@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Shop Admin</title>
+<style>
+  body { font-family: "DejaVu Sans", sans-serif; margin: 24px; background: #f6f7fb; color: #222; }
+  .card { background: white; border-radius: 12px; padding: 16px 20px; width: 320px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+  .card h2 { margin: 0 0 8px; color: #3355aa; }
+  .price { font-size: 28px; font-weight: bold; }
+  button { padding: 6px 14px; }
+  #status { margin-top: 8px; }
+  [inert] { opacity: .5; }
+</style>
+</head>
+<body>
+<h1>Shop Admin</h1>
+
+<section aria-label="Sign in">
+  <form id="login">
+    <label>Email <input name="email" type="email" required></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button type="submit">Sign in</button>
+  </form>
+  <p id="status" role="status"></p>
+</section>
+
+<section aria-label="Products">
+  <label>Filter <input id="filter" placeholder="Type to filter"></label>
+  <ul id="items" aria-label="Product list"><li>Loading…</li></ul>
+</section>
+
+<section aria-label="Danger zone" id="danger" inert>
+  <button id="delete">Delete all products</button>
+</section>
+<button id="unlock">Unlock danger zone</button>
+
+<dialog id="confirm"><p>Really delete everything?</p><button id="yes">Yes, delete</button> <button id="no">Cancel</button></dialog>
+
+<div class="card" data-testid="featured">
+  <h2>Featured</h2>
+  <div class="price">€ 49.00</div>
+  <p>Ceramic mug, 350 ml</p>
+</div>
+
+<script>
+  const status = document.getElementById("status");
+  document.getElementById("login").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = e.target.email.value, pw = e.target.password.value;
+    status.textContent = pw === "secret" ? `Welcome, ${email}` : "Wrong password";
+    if (pw === "secret") localStorage.setItem("user", email);
+  });
+  let items = [];
+  const render = () => {
+    const q = document.getElementById("filter").value.toLowerCase();
+    document.getElementById("items").innerHTML = items.filter(i => i.toLowerCase().includes(q)).map(i => `<li>${i}</li>`).join("") || "<li>No products</li>";
+  };
+  document.getElementById("filter").addEventListener("input", render);
+  // products arrive late from an API (mockable)
+  setTimeout(() => fetch("/api/items.json").then(r => r.json()).then(d => { items = d; render(); }), 600);
+  document.getElementById("unlock").addEventListener("click", () => document.getElementById("danger").removeAttribute("inert"));
+  document.getElementById("delete").addEventListener("click", () => document.getElementById("confirm").showModal());
+  document.getElementById("yes").addEventListener("click", () => { items = []; render(); document.getElementById("confirm").close(); status.textContent = "All products deleted"; });
+  document.getElementById("no").addEventListener("click", () => document.getElementById("confirm").close());
+  if (localStorage.getItem("user")) status.textContent = `Welcome back, ${localStorage.getItem("user")}`;
+</script>
+</body>
+</html>

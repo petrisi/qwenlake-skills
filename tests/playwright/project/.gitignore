@@ -1,0 +1,5 @@
+node_modules/
+test-results/
+playwright-report/
+__screenshots__/
+.playwright-cli/

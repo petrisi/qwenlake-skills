@@ -92,3 +92,29 @@ expect = "tui-testing"
 [[case]]
 query = "pexpect script for an ssh password prompt test"
 expect = "tui-testing"
+
+# playwright
+[[case]]
+query = "write an end-to-end test for the login page of my web app"
+expect = "playwright"
+[[case]]
+query = "check that the checkout form shows an error for an invalid card number in the browser"
+expect = "playwright"
+[[case]]
+query = "playwright test fails with timeout waiting for locator, help me debug it"
+expect = "playwright"
+[[case]]
+query = "visual regression test for the pricing page"
+expect = "playwright"
+[[case]]
+query = "mock the API response in my frontend test"
+expect = "playwright"
+[[case]]
+query = "save the dashboard page as a PDF using a headless browser"
+expect = "playwright"
+[[case]]
+query = "open the local dev server in a browser and click through the signup flow"
+expect = "playwright"
+[[case]]
+query = "toHaveScreenshot baseline differs between my laptop and CI"
+expect = "playwright"
