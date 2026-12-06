@@ -35,8 +35,10 @@ How GNOME behaves (tested on GNOME 50, xdg-desktop-portal 1.21):
   Apps, or use `--interactive`.
 - Window streams arrive at higher resolution than the screen with fractional scaling (e.g.
   3072×1728 at 125%): downscale before looking.
-- `window-shot` and `--via-screencast` take about 0.5 s. They wait up to 10 s for the first frame:
-  a minimized or hidden window may send none (error "no frame captured").
+- `window-shot` and `--via-screencast` take about 0.5 s; the first call in a session can take a
+  few seconds (portal and stream setup). They wait up to 10 s for the first frame: a minimized or
+  hidden window may send none (error "no frame captured"). `PORTAL_CAPTURE_DEBUG=1` shows where
+  the time goes.
 - If a command waits with no output, a picker or permission dialog is probably open on screen:
   tell the user what to choose. A remembered window is forgotten when it closes, so the picker
   returns for a new window.
@@ -66,8 +68,8 @@ spectacle -b -n -m -o monitor.png    # current monitor
 spectacle -b -n -r -o region.png     # user drags a region
 ```
 
-The portal helper also works on KDE (xdg-desktop-portal-kde). KDE may ask once to allow
-screenshots for the calling app.
+The portal helper also works on KDE (xdg-desktop-portal-kde), including `record --audio`. KDE may
+ask once to allow screenshots for the calling app.
 
 ## Linux: wlroots compositors (Sway, Hyprland, river, labwc)
 

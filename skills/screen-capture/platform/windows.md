@@ -32,6 +32,11 @@ ffmpeg -f gdigrab -framerate 30 -i title="Untitled - Notepad" -t 10 -c:v libx264
 # Desktop Duplication (faster, GPU): ffmpeg -filter_complex "ddagrab=0,hwdownload,format=bgra" -t 10 -c:v libx264 -pix_fmt yuv420p clip.mp4
 ```
 
+Audio: the microphone through DirectShow, e.g. add `-f dshow -i audio="Microphone (Realtek Audio)"`
+before the output options (list device names with `ffmpeg -list_devices true -f dshow -i dummy`).
+System audio (what is playing) needs a capture device such as "Stereo Mix" (disabled by default;
+enable it in Sound settings → Recording) or a virtual loopback driver; ask the user first.
+
 Stop early with `q` in the FFmpeg console, or prefer `-t <seconds>`; a killed FFmpeg leaves a
 broken MP4. Interactive alternative: Snipping Tool's recorder, Xbox Game Bar (`Win+Alt+R`).
 Web pages: `msedge --headless --screenshot=C:\path\page.png --window-size=1280,800 https://example.org/`.

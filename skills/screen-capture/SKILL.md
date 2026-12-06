@@ -116,9 +116,12 @@ see the host `/tmp`, so write to a visible home folder and move the file (sectio
 d=$(mktemp -d -p "$HOME" capture-XXXX)
 chromium --headless --hide-scrollbars --window-size=1280,800 --screenshot="$d/page.png" "https://example.org/" \
   && mkdir -p "$QWENLAKE_ARTIFACTS" && mv "$d/page.png" "$QWENLAKE_ARTIFACTS/page.png"; rmdir "$d"
+test -s "$QWENLAKE_ARTIFACTS/page.png" && echo "saved" || echo "screenshot FAILED"
 ```
 
-Snap prints harmless mount-namespace warnings on stderr; success is the "bytes written to file" line.
+Check the file, not the exit status: Chromium exits 0 even when it cannot write the screenshot.
+Snap prints harmless mount-namespace warnings on stderr; success also shows as a "bytes written to
+file" line.
 
 ## 7. Verification checklist
 

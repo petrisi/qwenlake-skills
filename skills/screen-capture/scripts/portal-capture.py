@@ -38,6 +38,7 @@ import gi
 gi.require_version("Gio", "2.0")
 from gi.repository import Gio, GLib  # noqa: E402
 
+T_START = time.monotonic()
 APP_ID = os.environ.get("PORTAL_CAPTURE_APP_ID", "io.github.petrisi.qwenlake")
 PORTAL = "org.freedesktop.portal.Desktop"
 PATH = "/org/freedesktop/portal/desktop"
@@ -225,6 +226,7 @@ def start_cast(p, kind, cursor, reselect, timeout):
     except Cancelled:
         die("cancelled or denied by the user", 1)
     if os.environ.get("PORTAL_CAPTURE_DEBUG"):
+        print(f"debug: stream ready after {time.monotonic() - T_START:.1f}s", file=sys.stderr)
         print(f"debug: app id registered={p.registered} ScreenCast v{p.version(SC)} select={ {k: v for k, v in opts.items() if k != 'handle_token'} } start results={ {k: (v if k != 'restore_token' else '<token>') for k, v in started.items()} }", file=sys.stderr)
     if started.get("restore_token"):
         TOKEN_DIR.mkdir(parents=True, exist_ok=True)
