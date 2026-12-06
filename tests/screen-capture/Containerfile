@@ -1,0 +1,11 @@
+# Throwaway test environment for the screen-capture skill: X11 (Xvfb) and wlroots (headless Sway)
+# displays with the capture tools the skill documents. Rootless Podman, no host access.
+FROM docker.io/library/debian:trixie
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      xvfb xterm x11-utils x11-apps imagemagick maim scrot xdotool ffmpeg \
+      sway foot grim slurp wf-recorder jq \
+      chromium fonts-dejavu-core python3 python3-pil procps ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd -m tester
+USER tester
+WORKDIR /home/tester

@@ -50,4 +50,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 
 | Skill | Area | Linux | Windows |
 |---|---|---|---|
-| (in progress) | | | |
+| [screen-capture](skills/screen-capture/SKILL.md) | design, UI | verified 2026-12-06 (GNOME 50 Wayland real desktop; X11, wlroots, headless in containers) | unverified |
+
+Scenario tests: `tests/<skill>/run.sh` (rootless Podman). Live agent tests run from the qwenlake
+repo: `QL_SKILL_DIR=<this repo>/skills QL_LIVE_PROMPT="…" cargo test -p ql-core --test live live_pack_skill -- --ignored --nocapture`.

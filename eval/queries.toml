@@ -1,2 +1,42 @@
 # Retrieval eval for this pack: realistic requests and the skill that should answer them.
-# expect = "" means no skill in this pack should be suggested.
+# expect = "" means no skill in this pack should be suggested (near-misses for other skills).
+
+# screen-capture
+[[case]]
+query = "take a screenshot of my screen and tell me what you see"
+expect = "screen-capture"
+[[case]]
+query = "grab an image of the settings window so I can attach it to the bug report"
+expect = "screen-capture"
+[[case]]
+query = "record a 10 second clip of the app starting up"
+expect = "screen-capture"
+[[case]]
+query = "make a gif of the drag and drop bug for the github issue"
+expect = "screen-capture"
+[[case]]
+query = "screenshot doesn't work on wayland, grim says compositor doesn't support"
+expect = "screen-capture"
+[[case]]
+query = "capture what the web page looks like at 1280x800"
+expect = "screen-capture"
+[[case]]
+query = "run the gui on a virtual display and capture it"
+expect = "screen-capture"
+[[case]]
+query = "screencast of my desktop to mp4"
+expect = "screen-capture"
+
+# near-misses (other skills, or not in this pack)
+[[case]]
+query = "generate a picture of a cat wearing a hat"
+expect = ""
+[[case]]
+query = "resize all photos in this folder to 1600 pixels and strip exif"
+expect = ""
+[[case]]
+query = "record my terminal session as an asciinema cast"
+expect = ""
+[[case]]
+query = "convert this flac album to mp3"
+expect = ""
