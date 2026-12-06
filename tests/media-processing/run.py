@@ -139,7 +139,8 @@ def misc_claims():
     sh(f"{F} -f lavfi -i testsrc2 -t 1 exists.mp4", d)
     before = (d / "exists.mp4").stat().st_mtime_ns
     r = sh("ffmpeg -hide_banner -nostdin -n -f lavfi -i testsrc2=size=320x240 -t 1 exists.mp4", d, check=False)
-    record("(claim) -n with existing output: not replaced, exit 0", r.returncode == 0 and (d / "exists.mp4").stat().st_mtime_ns == before, r.returncode)
+    major = int(re.search(r"ffmpeg version n?(\d+)", sh("ffmpeg -version", d).stdout)[1])
+    record(f"(claim) -n with existing output: not replaced; exit {r.returncode} (ffmpeg {major}: 8 exits 0, 9 errors)", (d / "exists.mp4").stat().st_mtime_ns == before and ((r.returncode == 0) == (major < 9)), r.returncode)
     r = sh("sleep 6 | timeout 3 ffmpeg -hide_banner -f lavfi -i testsrc2=size=320x240 -t 1 exists.mp4", d, check=False)
     record("(claim) without -y/-n and open stdin: waits (killed by timeout)", r.returncode == 124, r.returncode)
     r = sh(f"{F} -i in.mp4 -t 1 -vf scale=-1:361 -c:v libx264 odd.mp4", d, check=False)

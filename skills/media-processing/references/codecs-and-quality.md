@@ -59,8 +59,10 @@ ffmpeg -nostdin -y -i hdr.mp4 -vf "libplacebo=colorspace=bt709:color_primaries=b
 ```
 
 - Check the result: tags must read `bt709` (ffprobe) and a frame should look natural. `hable` is
-  slightly dark; `tonemap=mobius` keeps more brightness. libplacebo (Vulkan, falls back to CPU)
-  gives the best result where available.
+  slightly dark; `tonemap=mobius` keeps more brightness. libplacebo gives the best result where it
+  runs: it needs Vulkan 1.2, which Linux provides without a GPU through Mesa's CPU driver
+  (lavapipe, package `mesa-vulkan-drivers`); elsewhere (Windows VMs, remote sessions) it fails
+  with "Instance API version 1.0.0 is lower than the minimum required": use the zscale line.
 - zscale needs to know the input's colours: "no path between colorspaces" means the input is
   untagged (ffprobe shows `unknown`). Tag the frames first by putting
   `setparams=color_trc=arib-std-b67:color_primaries=bt2020:colorspace=bt2020nc,` (HLG; PQ:

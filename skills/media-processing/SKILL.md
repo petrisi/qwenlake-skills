@@ -32,8 +32,8 @@ Look for: every stream (several audio tracks? subtitles?), `pix_fmt` (`yuv420p` 
   or change meaning.
 - **Always `-nostdin` and `-y` (overwrite) or `-n` (never).** Without them ffmpeg asks "Overwrite?
   [y/N]" and an agent's command **hangs** when stdin stays open. With `-n` or `-nostdin`, an
-  existing output is **not replaced and ffmpeg still exits 0**: check the file's time/size, not
-  only the exit status.
+  existing output is **not replaced**; ffmpeg 8 (Ubuntu 26.04) **still exits 0**, ffmpeg 9 exits
+  with an error ("File exists"). Check the file's time/size, not only the exit status.
 - **Copy or re-encode**: `-c copy` is instant and lossless but cuts only at keyframes and fails
   when the codec doesn't fit the container ("codec not currently supported in container").
   Re-encode when cutting precisely, resizing, filtering, or changing codec.
