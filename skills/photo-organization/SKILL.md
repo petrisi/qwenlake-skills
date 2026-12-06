@@ -6,9 +6,9 @@ metadata:
   platforms: linux, windows
   requires-bins: exiftool
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-06"
   tags: photos, photo library, organize photos, sort photos by date, rename photos, exif, exiftool, DateTimeOriginal, capture date, wrong date, time zone, camera clock, live photo pairs, sidecar, xmp, gps, location, geotag, gpx, privacy, remove location, duplicates, near duplicates, jdupes, rmlint, google takeout, icloud export, whatsapp images, keywords, rating
-  sources: "exiftool 13.50 docs (filename.html, faq), rmlint 2.10.2, jdupes 1.31, czkawka 10.0; Takeout/iCloud export formats from community reports; all recipes tested 2026-12-06"
+  sources: "exiftool 13.50 docs (filename.html, faq), rmlint 2.10.2, jdupes 1.31, czkawka 10.0; Takeout/iCloud export formats from community reports; all recipes tested 2026-12-06. Windows 11 23H2, PowerShell 7.7: exiftool 13.64 (winget), Python 3.15 + Pillow + tzdata; recipes tested in PowerShell 2026-12-06"
 ---
 
 # Photo organization
