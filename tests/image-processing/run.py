@@ -123,7 +123,8 @@ record(f"PSNR measurable ({psnr} dB)", 25 < float(psnr) < 120)
 
 r_same = sh("magick compare -metric PSNR in.png in.png null:", d, check=False)
 r_ae = sh("magick compare -metric AE in.png in.png null:", d, check=False)
-record("PSNR exits 1 even for identical images; AE exits 0", r_same.returncode == 1 and r_ae.returncode == 0, f"psnr={r_same.returncode} ae={r_ae.returncode}")
+print(f"  info  PSNR exit status for identical images on this build: {r_same.returncode} (differs between builds)")
+record("AE identity check: prints 0 and exits 0 for identical images", r_ae.returncode == 0 and r_ae.stderr.strip().startswith("0"), f"ae={r_ae.returncode} {r_ae.stderr.strip()}")
 
 print("== references/game-assets.md")
 d = run_doc("game", SKILL / "references/game-assets.md")

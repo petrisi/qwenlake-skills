@@ -30,10 +30,11 @@ magick compare -metric PSNR in.png out/in.webp null: 2>&1 || true; echo   # dB; 
 
 - PSNR in dB: identical images print 120; ~40 and above is very hard to tell apart; 30–35 shows
   on close inspection (measured: JPEG quality 95 → 36 dB, quality 60 → 31 dB on a detailed image).
-- `magick compare` exit status is not a reliable "same/different" signal: 2 = error, otherwise it
-  exits 1 whenever the metric is non-zero, so **PSNR exits 1 even for identical images** (it
-  prints `120 (1)`). Judge by the printed value; for a yes/no identity check use `-metric AE`
-  (`0 (0)` and exit 0 only when identical). In scripts with `set -e` add `|| true`.
+- `magick compare` exit status is not a reliable "same/different" signal and **differs between
+  builds**: 2 = error; for identical images PSNR exits 1 on Ubuntu's 7.1.2-18 (it prints `120 (1)`)
+  but 0 on 7.1.2-36 (Windows), and SSIM exits 1 there even for identical images. Judge by the
+  printed value; for a yes/no identity check use `-metric AE` (prints `0 (0)` and exits 0 only when
+  identical, in both builds). In scripts with `set -e` add `|| true`.
 - In ImageMagick 7.1.2 `-metric SSIM` prints a **dissimilarity**, not the usual SSIM where 1.0
   means identical: the normalised value in parentheses is 0 for identical images, and the leading
   number is the same value scaled by 65535 (Q16 builds).
