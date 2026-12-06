@@ -71,7 +71,9 @@ stop greeter_gtk4
 # fresh so the entry has its default focus, then type.
 GDK_BACKEND=wayland python3 $T/greeter_gtk4.py & sleep 2
 # Text and keys in ONE wtype call (separate calls lose the key).
-check wayland-wtype          bash -c "$A set-text python3 --role text --value '' >/dev/null && wtype 'Barbara' -k Return && $A wait python3 --role label --until-text 'Hello Barbara' --timeout 5"
+# The skill's pattern: wait for the window, type with an initial pause (first key is otherwise
+# lost), verify the result. No focused state is reported without input devices.
+check wayland-wtype          bash -c "$A wait python3 --role frame --timeout 10 >/dev/null && wtype -s 150 'Barbara' -k Return && $A wait python3 --role label --until-text 'Hello Barbara' --timeout 5"
 stop greeter_gtk4
 
 echo "scenarios: $ok ok, $fail failed"

@@ -63,3 +63,6 @@ it usually shows the real state (error dialog, disabled button, different text).
   (read its `focused` state). On the real desktop the user's terminal may have focus.
 - Destructive buttons (Delete, Discard, Overwrite, Send, Pay): only when that is the explicit task.
 - Leave the session as found: close apps you launched, undo accessibility switches you enabled.
+- Start apps and displays in the background **with output redirected** (`app >/tmp/app.log 2>&1 &`)
+  and stop them when done (`kill`, or a `trap` in scripts): a background process that inherits the
+  command's output keeps the shell command from finishing.
