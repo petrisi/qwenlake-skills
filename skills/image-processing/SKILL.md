@@ -5,10 +5,11 @@ compatibility: ImageMagick 7 (magick) recommended; libvips for very large images
 metadata:
   platforms: linux, windows
   requires-bins: magick|convert|vips|python3
+  requires-bins-windows: magick|vips|python
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-06"
   tags: image, resize, convert, crop, trim, rotate, thumbnail, imagemagick, magick, mogrify, vips, webp, avif, heic, png, jpeg, transparency, watermark, montage, contact sheet, sprite sheet, pixel art, icon, favicon, ico, svg, optimize images, compress, batch, generated images, game assets, photo enhance
-  sources: "ImageMagick 7.1.2 docs and Ubuntu 26.04 policy.xml, libvips 8.18, libwebp 1.5, libavif 1.3, libheif 1.21, jpegoptim 1.4.7, pngquant 2.18; all recipes tested 2026-12-06"
+  sources: "ImageMagick 7.1.2 docs and Ubuntu 26.04 policy.xml, libvips 8.18, libwebp 1.5, libavif 1.3, libheif 1.21, jpegoptim 1.4.7, pngquant 2.18; all recipes tested 2026-12-06. Windows 11 23H2, PowerShell 7.7: ImageMagick 7.1.2-36, libvips 8.18.8, libwebp 1.6.0, jpegoptim 1.5.6 (winget), pngquant 2.17 and potrace 1.16 (official zips); recipes tested in PowerShell 2026-12-06"
 ---
 
 # Image processing
