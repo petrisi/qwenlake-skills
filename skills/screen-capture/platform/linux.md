@@ -10,8 +10,15 @@ python3 "$H" screenshot -o "$QWENLAKE_ARTIFACTS/screen.png"          # whole scr
 python3 "$H" screenshot --interactive -o shot.png                    # GNOME's own picker (region/window/screen)
 python3 "$H" screenshot --via-screencast -o shot.png                 # if the Screenshot portal is refused
 python3 "$H" window-shot -o "$QWENLAKE_ARTIFACTS/window.png"         # one window (picker, see below)
-python3 "$H" record -o "$QWENLAKE_ARTIFACTS/clip.mp4" --seconds 10   # screen; --window, --no-cursor, --fps 15, .webm
+python3 "$H" record -o "$QWENLAKE_ARTIFACTS/clip.mp4" --seconds 10   # screen; --window, --no-cursor, --fps 15
+python3 "$H" record -o clip.webm --seconds 10 --audio system         # + what is playing (mic: --audio mic)
 ```
+
+Outputs: `.mp4` (H.264, AAC audio), `.webm` (VP8, Opus), `.mkv` (H.264, Opus). Exit codes: 0 ok,
+1 cancelled or denied, 2 error. `--timeout N` (default 120 s) is how long to wait for the user in a
+dialog. `PORTAL_CAPTURE_DEBUG=1` prints what the portal returns (use it when something is refused).
+Stop an open-ended recording (no `--seconds`) with `kill -INT <pid>` or `kill <pid>`; the file is
+finalized.
 
 How GNOME behaves (tested on GNOME 50, xdg-desktop-portal 1.21):
 
@@ -28,11 +35,21 @@ How GNOME behaves (tested on GNOME 50, xdg-desktop-portal 1.21):
   Apps, or use `--interactive`.
 - Window streams arrive at higher resolution than the screen with fractional scaling (e.g.
   3072×1728 at 125%): downscale before looking.
+- `window-shot` and `--via-screencast` take about 0.5 s. They wait up to 10 s for the first frame:
+  a minimized or hidden window may send none (error "no frame captured").
+- If a command waits with no output, a picker or permission dialog is probably open on screen:
+  tell the user what to choose. A remembered window is forgotten when it closes, so the picker
+  returns for a new window.
+- Multiple monitors: untested. `record` and `--via-screencast` capture the monitor chosen in the
+  picker; what the Screenshot portal returns with several monitors (all or one) is not verified.
 - There is no way to get window positions on Wayland, so "capture window X without asking" is
   only possible with a remembered choice, or by running the app on a headless display.
 - Recording needs GStreamer `pipewiresrc` and an encoder: Debian/Ubuntu
   `gstreamer1.0-pipewire gstreamer1.0-plugins-ugly` (x264, MP4) or `-plugins-good` (VP8, WebM);
-  Fedora `pipewire-gstreamer gstreamer1-plugins-ugly-free`. The helper records video only (no audio).
+  Fedora `pipewire-gstreamer gstreamer1-plugins-ugly-free`. Audio (`--audio`) uses `pulsesrc`
+  (Debian/Ubuntu `gstreamer1.0-pulseaudio`; AAC for MP4 from `gstreamer1.0-libav`, otherwise Opus)
+  through PipeWire's PulseAudio layer: `system` is the default output's monitor (`@DEFAULT_MONITOR@`),
+  `mic` the default input.
 - Desktops often lack ffmpeg but always have GStreamer where recording works. Review a recording
   without ffmpeg (one frame per second, 1280×720; then `read` the frames):
   `gst-launch-1.0 -q filesrc location=clip.mp4 ! decodebin ! videoconvert ! videorate ! video/x-raw,framerate=1/1 ! videoscale ! video/x-raw,width=1280,height=720 ! pngenc ! multifilesink location=frame-%03d.png`
@@ -117,3 +134,6 @@ Install only what the detected environment needs, and ask before installing.
 | Debian, Ubuntu | `sudo apt install maim xdotool imagemagick ffmpeg` (X11) · `grim slurp wf-recorder` (wlroots) · `xvfb` |
 | Fedora | `sudo dnf install maim xdotool ImageMagick ffmpeg-free grim slurp wf-recorder xorg-x11-server-Xvfb` |
 | Arch | `sudo pacman -S maim xdotool imagemagick ffmpeg grim slurp wf-recorder xorg-server-xvfb` |
+
+ffmpeg alone (for converting and trimming recordings): `sudo apt install ffmpeg` /
+`sudo dnf install ffmpeg-free` / `sudo pacman -S ffmpeg`.

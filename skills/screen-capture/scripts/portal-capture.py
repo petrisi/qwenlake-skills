@@ -3,14 +3,19 @@
 
   portal-capture.py screenshot -o shot.png [--interactive]
   portal-capture.py window-shot -o win.png [--reselect]
-  portal-capture.py record -o clip.mp4 [--seconds 10] [--window] [--no-cursor] [--fps 30] [--reselect]
+  portal-capture.py record -o clip.mp4 [--seconds 10] [--window] [--no-cursor] [--fps 30]
+                           [--audio system|mic] [--reselect]
 
-screenshot   whole screen; first use asks the user for permission (GNOME remembers it).
+screenshot   whole screen. Usually no dialog when run from the user's terminal; if the desktop
+             refuses, falls back to a frame from screen casting (--via-screencast forces that).
              --interactive opens the desktop's own picker (region / window / screen).
-window-shot  one frame of a window chosen once in the desktop's picker; later runs reuse the
-             choice (restore token) without asking, as long as the window exists.
-record       screen (or --window) to .mp4 (H.264) or .webm (VP8) until --seconds pass or Ctrl+C.
+window-shot  one frame of a window chosen in the desktop's picker; with "Remember" ticked, later
+             runs reuse the choice (restore token) without asking while the window exists.
+record       screen (or --window) to .mp4 (H.264), .webm (VP8) or .mkv (H.264) until --seconds pass
+             or Ctrl+C / SIGTERM. --audio adds what is playing (system) or the microphone (mic).
              The first run shows the picker; the choice is remembered (restore token).
+All commands: --timeout (seconds to wait for a dialog, default 120). PORTAL_CAPTURE_DEBUG=1 prints
+what the portal returns; PORTAL_CAPTURE_APP_ID overrides the registered app ID.
 
 Needs: python3-gi (Gio), and for window-shot/record GStreamer with pipewiresrc
 (gstreamer1.0-pipewire) and x264enc (gstreamer1.0-plugins-ugly) or vp8enc (-good).
@@ -270,6 +275,7 @@ def run_pipeline(Gst, desc, seconds):
     signal.signal(signal.SIGINT, send_eos)
     signal.signal(signal.SIGTERM, send_eos)
     deadline = time.monotonic() + seconds if seconds else None
+    eos_at = None
     err = None
     while True:
         msg = bus.timed_pop_filtered(100 * Gst.MSECOND, Gst.MessageType.EOS | Gst.MessageType.ERROR)
@@ -281,6 +287,11 @@ def run_pipeline(Gst, desc, seconds):
         if deadline and time.monotonic() >= deadline:
             send_eos()
             deadline = None
+        if stop["eos_sent"] and eos_at is None:
+            eos_at = time.monotonic()
+        if eos_at and time.monotonic() - eos_at > 10:
+            err = "pipeline did not finish within 10 s after stopping; the file may be incomplete"
+            break
     pipe.set_state(Gst.State.NULL)
     return err
 
@@ -295,19 +306,35 @@ def grab_frame(a, kind):
     session, node, fd, _ = start_cast(p, kind, cursor=False, reselect=getattr(a, "reselect", False), timeout=a.timeout)
     out = Path(a.output).expanduser().resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
-    # Keep the last of a few frames: a fresh stream can start with a blank or partial frame.
-    desc = f'pipewiresrc fd={fd} path={node} num-buffers=6 ! videoconvert ! pngenc snapshot=false ! multifilesink location="{out}.part%d" max-files=1'
+    # PipeWire sends a frame when the stream starts and then only when the content changes, so an
+    # idle window may send just one. Take the first frame, then keep the newest one arriving within
+    # 0.3 s (a fresh stream can start with a partial frame).
+    pipe = Gst.parse_launch(f"pipewiresrc fd={fd} path={node} ! videoconvert ! pngenc snapshot=false ! appsink name=sink sync=false max-buffers=1 drop=true")
+    sink = pipe.get_by_name("sink")
     t0 = time.monotonic()
-    err = run_pipeline(Gst, desc, seconds=15)
-    if os.environ.get("PORTAL_CAPTURE_DEBUG"):
-        print(f"debug: frames took {time.monotonic() - t0:.1f}s", file=sys.stderr)
+    pipe.set_state(Gst.State.PLAYING)
+    sample = sink.emit("try-pull-sample", 10 * Gst.SECOND)
+    settle = time.monotonic() + 0.3
+    while sample is not None:
+        left = settle - time.monotonic()
+        if left <= 0:
+            break
+        newer = sink.emit("try-pull-sample", int(left * Gst.SECOND))
+        if newer is None:
+            break
+        sample = newer
+    err = None
+    if sample is None:
+        msg = pipe.get_bus().pop_filtered(Gst.MessageType.ERROR)
+        err = msg.parse_error()[0].message if msg else "no frame within 10 s"
+    pipe.set_state(Gst.State.NULL)
     close_session(p, session)
-    parts = sorted(out.parent.glob(out.name + ".part*"), key=lambda x: x.stat().st_mtime)
-    if not parts:
-        die(f"no frame captured{': ' + err if err else ''}")
-    parts[-1].replace(out)
-    for x in out.parent.glob(out.name + ".part*"):
-        x.unlink(missing_ok=True)
+    if os.environ.get("PORTAL_CAPTURE_DEBUG"):
+        print(f"debug: frame took {time.monotonic() - t0:.1f}s", file=sys.stderr)
+    if sample is None:
+        die(f"no frame captured: {err}")
+    buf = sample.get_buffer()
+    out.write_bytes(buf.extract_dup(0, buf.get_size()))
     print(out)
 
 
@@ -317,28 +344,44 @@ def cmd_record(a):
     ext = out.suffix.lower()
     if ext not in (".mp4", ".webm", ".mkv"):
         die("output must end in .mp4, .webm or .mkv")
+    has = Gst.ElementFactory.find
     if ext == ".webm":
-        if not Gst.ElementFactory.find("vp8enc"):
+        if not has("vp8enc"):
             die("vp8enc missing (gstreamer1.0-plugins-good)")
-        enc = "vp8enc deadline=1 cpu-used=8 end-usage=cq cq-level=10 ! webmmux"
+        venc, mux = "vp8enc deadline=1 cpu-used=8 end-usage=cq cq-level=10", "webmmux name=mux"
     else:
-        h264 = next((e for e in ("x264enc", "openh264enc", "vah264enc") if Gst.ElementFactory.find(e)), None)
+        h264 = next((e for e in ("x264enc", "openh264enc", "vah264enc") if has(e)), None)
         if not h264:
             die("no H.264 encoder (install gstreamer1.0-plugins-ugly for x264enc) — or record to .webm")
         encs = {"x264enc": "x264enc tune=zerolatency speed-preset=veryfast", "openh264enc": "openh264enc", "vah264enc": "vah264enc"}
-        mux = "mp4mux faststart=true" if ext == ".mp4" else "matroskamux"
+        mux = "mp4mux name=mux faststart=true" if ext == ".mp4" else "matroskamux name=mux"
         # x264enc can feed mp4mux directly (h264parse is in plugins-bad, often not installed).
-        parse = " ! h264parse" if Gst.ElementFactory.find("h264parse") else ""
-        enc = f"{encs[h264]} ! video/x-h264,profile=high{parse} ! {mux}"
+        parse = " ! h264parse" if has("h264parse") else ""
+        venc = f"{encs[h264]} ! video/x-h264,profile=high{parse}"
+    audio = ""
+    if a.audio:
+        if not has("pulsesrc"):
+            die("audio needs pulsesrc (gstreamer1.0-pulseaudio) and a PulseAudio/PipeWire sound server")
+        # PipeWire's PulseAudio layer: @DEFAULT_MONITOR@ = what is playing; no device = default microphone.
+        dev = ' device="@DEFAULT_MONITOR@"' if a.audio == "system" else ""
+        if ext == ".mp4" and has("avenc_aac"):
+            aenc = "avenc_aac" + (" ! aacparse" if has("aacparse") else "")
+        elif has("opusenc"):
+            aenc = "opusenc"
+        else:
+            die("no audio encoder (gstreamer1.0-libav for AAC, or gstreamer1.0-plugins-base for Opus)")
+        audio = f" pulsesrc{dev} do-timestamp=true ! audioconvert ! audioresample ! queue ! {aenc} ! mux."
     p = Portal()
     session, node, fd, size = start_cast(p, "window" if a.window else "monitor", cursor=not a.no_cursor, reselect=a.reselect, timeout=a.timeout)
     out.parent.mkdir(parents=True, exist_ok=True)
     # Even dimensions are required by most H.264 profiles.
     desc = (
+        f"{mux} ! filesink location=\"{out}\" "
         f"pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time=1000 ! videoconvert ! videorate ! "
-        f"video/x-raw,format=I420,framerate={a.fps}/1 ! videoscale ! video/x-raw,pixel-aspect-ratio=1/1 ! queue ! {enc} ! filesink location=\"{out}\""
+        f"video/x-raw,format=I420,framerate={a.fps}/1 ! videoscale ! video/x-raw,pixel-aspect-ratio=1/1 ! queue ! {venc} ! mux.{audio}"
     )
-    print(f"recording {'window' if a.window else 'screen'}{f' for {a.seconds} s' if a.seconds else ' (Ctrl+C to stop)'} …", file=sys.stderr)
+    what = ("window" if a.window else "screen") + (f" + {a.audio} audio" if a.audio else "")
+    print(f"recording {what}{f' for {a.seconds} s' if a.seconds else ' (Ctrl+C to stop)'} …", file=sys.stderr)
     err = run_pipeline(Gst, desc, a.seconds)
     close_session(p, session)
     if err or not out.exists() or out.stat().st_size == 0:
@@ -364,6 +407,7 @@ def main():
     r.add_argument("--window", action="store_true")
     r.add_argument("--no-cursor", action="store_true")
     r.add_argument("--fps", type=int, default=30)
+    r.add_argument("--audio", choices=["system", "mic"], help="add what is playing (system) or the microphone (mic)")
     r.add_argument("--reselect", action="store_true", help="show the picker again")
     r.add_argument("--timeout", type=int, default=120)
     a = ap.parse_args()

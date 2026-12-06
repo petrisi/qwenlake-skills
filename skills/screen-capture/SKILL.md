@@ -30,6 +30,14 @@ to crop or redact (section 4). Never upload or share captures unless the user as
 to the session artifacts folder (`$QWENLAKE_ARTIFACTS` when set; otherwise a temp folder), not into
 the user's Pictures folder, and print `[artifact] <path>` so the user sees the image.
 
+**Sandboxed tools** (snap, Flatpak; e.g. Ubuntu's Chromium and Firefox are snaps) cannot write to
+hidden folders such as `~/.local/share/...` (the artifacts folder) and have a private `/tmp`.
+Let them write to a visible folder in the home directory, then move the file:
+`d=$(mktemp -d -p "$HOME" capture-XXXX)` … write to `$d/…` …
+`mkdir -p "$QWENLAKE_ARTIFACTS" && mv "$d"/* "$QWENLAKE_ARTIFACTS"/ && rmdir "$d"`.
+(The artifacts folder may not exist yet: create it with `mkdir -p` before moving files into it.)
+Check with `readlink -f "$(command -v chromium)"` (a `/snap/` path means snap).
+
 ## 3. Pick the method for the environment
 
 The system line of the prompt gives the OS and, on Linux, the session type (wayland/x11/none) and
@@ -52,7 +60,10 @@ there.
 ## 4. Check and post-process every capture
 
 1. **Check it is real**: the file exists, has the expected size, and is not blank (all one colour
-   means a failed capture, e.g. a black frame from a protected or minimized window).
+   means a failed capture, e.g. a black frame from a protected or minimized window):
+   `python3 -c "from PIL import Image; im=Image.open('shot.png'); print(im.size, im.convert('RGB').getextrema())"`
+   — each channel's (min, max) close together means blank. With ImageMagick:
+   `magick identify -format '%wx%h %[fx:standard_deviation]\n' shot.png` (near 0 = blank).
 2. **Look at it** with `read` before describing it; downscale first if it is large (HiDPI and
    window streams can be 3000+ px wide): ImageMagick `magick in.png -resize '1600x1600>' small.png`
    (ImageMagick 6: `convert`), or without ImageMagick (often not installed on desktops):
@@ -69,10 +80,14 @@ there.
 - **Length and size**: keep clips short (5–30 s). 15–30 fps is enough for UI; lower the frame rate
   and scale down to shrink files.
 - **Cursor**: include it for demos and bug reports, hide it for clean documentation shots.
-- **Audio**: usually not wanted. Where needed, see the platform notes (PipeWire/PulseAudio source).
+- **Audio**: usually not wanted. "System" audio (what is playing) is harmless; the **microphone
+  records the room**: only with the user's explicit request. Commands per environment are in the
+  platform notes.
 - **Stop cleanly**: recorders finalize the file on SIGINT/Ctrl+C or after a duration flag. A killed
   recorder (SIGKILL) leaves an unplayable MP4. Run long recordings as a background job and stop with
   `kill -INT <pid>`.
+- **Converting** (trim, GIF, smaller MP4 below) needs **ffmpeg**, which many desktops lack; ask the
+  user before installing it (packages in the platform notes). Reviewing frames works without it.
 - **Review a recording**: you cannot watch video. Extract frames and look at them:
   `ffmpeg -i clip.mp4 -vf fps=1,scale=1280:-2 frame-%03d.png` (one frame per second), or a single
   moment with `ffmpeg -ss 3.5 -i clip.mp4 -frames:v 1 at-3.5s.png`.
@@ -94,6 +109,16 @@ chromium --headless --hide-scrollbars --window-size=1280,800 --screenshot=/path/
 ```
 
 Local files: use a `file:///absolute/path.html` URL. Fonts and emoji depend on what is installed.
+Snap or Flatpak browser (Ubuntu's default Chromium): it cannot write into the artifacts folder or
+see the host `/tmp`, so write to a visible home folder and move the file (section 2):
+
+```sh
+d=$(mktemp -d -p "$HOME" capture-XXXX)
+chromium --headless --hide-scrollbars --window-size=1280,800 --screenshot="$d/page.png" "https://example.org/" \
+  && mkdir -p "$QWENLAKE_ARTIFACTS" && mv "$d/page.png" "$QWENLAKE_ARTIFACTS/page.png"; rmdir "$d"
+```
+
+Snap prints harmless mount-namespace warnings on stderr; success is the "bytes written to file" line.
 
 ## 7. Verification checklist
 
