@@ -1,0 +1,12 @@
+# Throwaway environment for tui-testing: terminal apps to drive (htop, vim, dialog, a prompt app),
+# tmux and pexpect/pyte fallbacks, and an outline emoji font for PNG captures.
+# tui-test itself is mounted from the host at run time (tests/tui-testing/run.sh).
+FROM docker.io/library/debian:trixie
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      tmux htop vim dialog ffmpeg python3 python3-pexpect python3-pyte fonts-symbola fonts-dejavu-core \
+      procps ca-certificates locales \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd -m tester
+USER tester
+WORKDIR /home/tester
+ENV LANG=C.UTF-8 TERM=xterm-256color

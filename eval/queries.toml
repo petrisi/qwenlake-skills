@@ -66,3 +66,29 @@ expect = "desktop-ui-automation"
 [[case]]
 query = "list the widgets and buttons in this application window"
 expect = "desktop-ui-automation"
+
+# tui-testing
+[[case]]
+query = "write an end-to-end test for my ratatui terminal app"
+expect = "tui-testing"
+[[case]]
+query = "drive htop with keystrokes and check the setup screen opens"
+expect = "tui-testing"
+[[case]]
+query = "automate answering the prompts of this interactive installer script"
+expect = "tui-testing"
+[[case]]
+query = "take a screenshot of my terminal app for the README"
+expect = "tui-testing"
+[[case]]
+query = "make a gif demo of my CLI tool with a vhs tape"
+expect = "tui-testing"
+[[case]]
+query = "send keys to a tmux pane and read what it shows"
+expect = "tui-testing"
+[[case]]
+query = "check the error message in the TUI is shown in red"
+expect = "tui-testing"
+[[case]]
+query = "pexpect script for an ssh password prompt test"
+expect = "tui-testing"

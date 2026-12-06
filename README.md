@@ -50,6 +50,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 
 | Skill | Area | Linux | Windows |
 |---|---|---|---|
+| [tui-testing](skills/tui-testing/SKILL.md) | UI testing | verified 2026-12-06 (tui-test 0.1.1 on host and in containers: htop, vim, dialog, prompts, qwenlake TUI; tmux, pexpect/pyte, VHS 2) | unverified |
 | [desktop-ui-automation](skills/desktop-ui-automation/SKILL.md) | UI testing | verified 2026-12-06 (GNOME 50 Wayland real desktop; GTK3/GTK4/Qt6/Chromium on Xvfb and headless Sway in containers) | unverified |
 | [screen-capture](skills/screen-capture/SKILL.md) | design, UI | verified 2026-12-06 (GNOME 50 Wayland real desktop; X11, wlroots, headless in containers) | unverified |
 
