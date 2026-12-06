@@ -5,12 +5,12 @@ Works on Wayland and X11 without synthetic input: buttons are pressed and text i
 the accessibility API, the way screen readers do it.
 
   atspi-tool.py apps                                   applications on the accessibility bus
-  atspi-tool.py tree   APP [--depth 8] [--all]         widget tree with paths, roles, names, actions
+  atspi-tool.py tree   APP [--depth 40] [--all]        widget tree with paths, roles, names, actions
   atspi-tool.py find   APP [selector]                  matching elements
   atspi-tool.py do     APP [selector] [--action click] invoke an action (press a button, toggle, …)
   atspi-tool.py set-text APP [selector] --value TEXT   replace the text of an editable field
   atspi-tool.py read   APP [selector]                  name, text, value and states
-  atspi-tool.py wait   APP [selector] [--text T] [--state S] [--gone] [--timeout 10]
+  atspi-tool.py wait   APP [selector] [--until-text T] [--state S] [--gone] [--timeout 10]
   atspi-tool.py focus  APP [selector]                  give keyboard focus
   atspi-tool.py status [--enable | --disable]          session-wide accessibility switch (what screen
                                                        readers set; makes Qt and Chromium expose themselves)
@@ -25,6 +25,9 @@ Selector (combine freely; all must match; the first match is used unless --index
   --text TEXT         substring of the element's text content
   --path 0/2/1        tree path printed by `tree` (from the application object)
   --showing           only elements currently shown on screen
+  --inside ROLE[:NAME] search only inside the first element with that role (and name substring),
+                      e.g. --inside dialog, --inside "dialog:Error", --inside "frame:Settings".
+                      Use it when a name repeats (GTK titlebar "Close" vs. a dialog's "Close").
 --json prints machine-readable output. Exit codes: 0 ok, 1 not found / condition not met, 2 error.
 Needs python3-gi with the Atspi typelib (Debian/Ubuntu: gir1.2-atspi-2.0).
 """
@@ -234,7 +237,17 @@ def select(app, a, need=True):
                     die(f"path {a.path} not found (the tree changed? run `tree` again)", 1)
                 return []
         return [(node, tuple(int(p) for p in a.path.strip("/").split("/")))]
-    found = [(n, p) for n, p, _ in walk(app) if p and matches(n, a)]
+    root, prefix = app, ()
+    if a.inside:
+        role, _, name = a.inside.partition(":")
+        scope = next(((n, p) for n, p, _ in walk(app) if p and norm_role(safe(n.get_role_name, "")) == norm_role(role)
+                      and name.lower() in (safe(n.get_name, "") or "").lower()), None)
+        if scope is None:
+            if need:
+                die(f"no {a.inside!r} element to search inside (check with `find` or `tree`)", 1)
+            return []
+        root, prefix = scope
+    found = [(n, prefix + p) for n, p, _ in walk(root) if p and matches(n, a)]
     if not found and need:
         die("no element matches the selector (check with `find` or `tree`)", 1)
     return found
@@ -290,10 +303,12 @@ def cmd_do(a):
     want = (a.action or next((x for x in ("click", "press", "activate", "toggle", "jump") if x in low), low[0])).lower()
     if want not in low:
         die(f"action {want!r} not available; actions: {', '.join(acts)}", 1)
+    # Describe first: after the action the element may be busy (a modal dialog's loop) or gone.
+    before = describe(n, p)
     ok = safe(lambda: Atspi.Action.do_action(n, low.index(want)), False)
     if not ok:
         die(f"action {want!r} failed", 2)
-    out(a, {"done": want, **describe(n, p)}, f"{want}: {line(describe(n, p))}")
+    out(a, {"done": want, **before}, f"{want}: {line(before)}")
 
 
 def cmd_set_text(a):
@@ -395,6 +410,7 @@ def main():
         p.add_argument("--text")
         p.add_argument("--path")
         p.add_argument("--showing", action="store_true")
+        p.add_argument("--inside")
         p.add_argument("--index", type=int, default=0)
         p.add_argument("--json", action="store_true")
         return p

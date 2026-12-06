@@ -35,7 +35,11 @@ on Linux, even on Wayland where synthetic input is blocked.
 - Prefer **role + exact name** (`button "Save"`), then name substring, then text content.
 - Tree paths (`0/2/1`) are for one-off exploration only: they change with layout and versions.
 - Names are often translated: run tests in a fixed locale (`LANG=C.UTF-8` or `en_US.UTF-8`).
-- Several matches: narrow with role or `--showing`, or pick by index after checking the list.
+- Several matches: **scope the search** to the dialog or window the element belongs to (the helper's
+  `--inside dialog`), narrow with role or `--showing`, or pick by index after listing the matches.
+  Repeated names are common: GTK windows without a window manager expose titlebar buttons
+  (Minimize, Maximize, Close), so "Close" may first match the main window's titlebar, not the
+  dialog's button — a silent no-op.
 - Unnamed elements (icon buttons, custom widgets) are an accessibility bug in the app; fall back to
   their position relative to a named neighbour, and tell the user.
 

@@ -27,6 +27,9 @@ check gtk3-default-exposed   $A wait greeter_gtk3 --role frame --timeout 10
 check gtk3-drive             greet greeter_gtk3 text Ada
 # keyboard input on X11: focus the field via AT-SPI, then type with xdotool
 check gtk3-xdotool-type      bash -c "$A set-text greeter_gtk3 --role text --value '' >/dev/null && $A focus greeter_gtk3 --role text >/dev/null && xdotool type --delay 20 'Grace' && xdotool key Return && $A wait greeter_gtk3 --role label --until-text 'Hello Grace' --timeout 5"
+# A repeated name: GTK windows without a window manager expose titlebar buttons (Close);
+# --inside dialog picks the dialog's own Close button.
+check gtk3-dialog-inside     bash -c "$A do greeter_gtk3 --role button --name 'Open dialog' >/dev/null && $A wait greeter_gtk3 --role dialog --name Error --timeout 5 >/dev/null && test \$($A find greeter_gtk3 --role button --name Close | wc -l) -ge 2 && $A do greeter_gtk3 --inside dialog --role button --name Close >/dev/null && $A wait greeter_gtk3 --role dialog --gone --timeout 5"
 stop greeter_gtk3
 
 python3 $T/greeter_gtk4.py & sleep 2

@@ -14,6 +14,7 @@ python3 "$T" set-text myapp --role text --index 0 --value "Ada"      # editable 
 python3 "$T" read myapp --role label --name-contains Hello           # name, text, value, states
 python3 "$T" wait myapp --role label --until-text "Hello Ada" --timeout 5
 python3 "$T" wait myapp --role dialog --name-contains Error --timeout 2   # exit 1 = did not appear
+python3 "$T" do myapp --inside dialog --role button --name Close    # the dialog's Close, not the titlebar's
 python3 "$T" wait myapp --role dialog --gone --timeout 10
 python3 "$T" focus myapp --role text --name Name     # before keyboard input
 ```
@@ -21,8 +22,10 @@ python3 "$T" focus myapp --role text --name Name     # before keyboard input
 Exit codes: 0 ok, 1 not found or condition not met (with a hint), 2 error. `--json` for scripts.
 
 - **App names** are what the app registers: often the program name (`gnome-calculator`, a Python
-  script's file name, `greeter-qt6` from `setApplicationName`). Use `apps` to see them. Apps that
-  register **no name** (Chromium, Electron): select by window title, `title:Greeter`.
+  script's file name, `greeter-qt6` from `setApplicationName`). Use `apps` to see them. Chromium
+  varies (snap Chromium 158 registers `Chromium`; Debian's package registered no name until
+  accessibility was enabled) and Electron apps may register none: select by window title,
+  `title:Greeter`, which always works.
 - **Roles** (libatspi 2.5x+): `button` (older docs: "push button"; both accepted), `toggle button`,
   `text` (GTK/Qt entries), `entry` (web fields in Chromium), `label`, `check box`, `radio button`,
   `combo box`, `menu item`, `page tab`, `frame` (GTK windows; Qt top-levels can be `filler`), `dialog`.
@@ -85,6 +88,14 @@ dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
   python3 "$T" wait myapp --role label --until-text "Hello Ada" --timeout 5
 '
 ```
+
+**Snap and Flatpak apps** (Ubuntu's Chromium is a snap) do not start inside `dbus-run-session`
+("cannot run snap applications … cannot track application process"): snapd needs the real session.
+For them use only the display part, `xvfb-run -a … bash -c '…'`, on the user's session bus: operate
+only your own window, and do not flip the session accessibility switch there (use the app's own
+flags). Keep the app's profile and files in a visible home folder (`d=$(mktemp -d -p "$HOME" t-XXXX)`):
+confinement blocks hidden folders such as `~/.local/share` (screen-capture skill: sandboxed tools).
+For web pages, a browser automation tool with its own bundled browser (playwright) avoids all of this.
 
 **Background processes in a shell command** (`app &`, `Xvfb &`, servers) must have their output
 redirected (`>file 2>&1 &`) and be stopped when done (`trap`, `kill`). Otherwise they keep the
