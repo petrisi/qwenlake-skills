@@ -1,7 +1,7 @@
 ---
 name: ui-testing
 description: Plan and run UI tests for any kind of interface - choose the right tool skill (web pages, native desktop apps, terminal apps, screenshots), pick what to assert (structure, text, pixels, looks), keep tests stable (isolation, waiting, baselines), fix flaky UI tests, and report failures with evidence. Start here when asked to "test the UI" or when unsure which UI tool fits; the tool skills hold the commands.
-compatibility: Strategy only; commands are in playwright, desktop-ui-automation, tui-testing and screen-capture.
+compatibility: Strategy only; commands are in playwright, desktop-ui-automation, tui-testing, android-development and screen-capture.
 metadata:
   platforms: linux, windows
   verified-linux: "2026-12-06"
@@ -18,6 +18,7 @@ metadata:
 | a web page or web app; an Electron app you can launch yourself | **playwright** | the browser (DOM, accessibility tree); Electron via its experimental `_electron` API |
 | a native desktop window (GTK, Qt, an installed Electron app, Windows apps) | **desktop-ui-automation** | the accessibility API (AT-SPI, UI Automation) |
 | a terminal program (full-screen TUI or prompts) | **tui-testing** | a terminal emulator (tui-test, tmux, pexpect) |
+| an Android app (phone, emulator) | **android-development** | Compose/Espresso tests via Gradle; `android layout`/`input` and adb from scripts |
 | any screen, for a picture or clip of what it looks like | **screen-capture** | screenshots and recordings |
 
 Load the tool skill before writing commands. Mixed products get one tool per surface (e.g. a CLI

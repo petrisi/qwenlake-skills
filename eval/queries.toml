@@ -216,3 +216,29 @@ expect = "media-processing"
 [[case]]
 query = "ffmpeg hevc_vaapi no usable encoding entrypoint"
 expect = "media-processing"
+
+# android-development
+[[case]]
+query = "set up the android sdk on linux without android studio"
+expect = "android-development"
+[[case]]
+query = "start an android emulator headless and wait until it has booted"
+expect = "android-development"
+[[case]]
+query = "gradle build fails: Failed to find target with hash string android-37"
+expect = "android-development"
+[[case]]
+query = "install the apk on the emulator and read the app's logcat"
+expect = "android-development"
+[[case]]
+query = "sign the release build and make an app bundle for google play"
+expect = "android-development"
+[[case]]
+query = "write a compose ui test that clicks the button"
+expect = "android-development"
+[[case]]
+query = "INSTALL_FAILED_UPDATE_INCOMPATIBLE signatures do not match"
+expect = "android-development"
+[[case]]
+query = "tap a button in the android app from a script"
+expect = "android-development"
