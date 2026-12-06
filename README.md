@@ -9,6 +9,8 @@ qwenlake skill sync      # clone or update this pack
 qwenlake skill list      # skills available on this machine
 ```
 
+Licensed under the Apache License 2.0 (see LICENSE).
+
 The skills are plain `SKILL.md` folders and can be used by other Agent Skills compatible tools;
 the OS-specific parts and metadata below are qwenlake conventions.
 
