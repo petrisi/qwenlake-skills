@@ -99,7 +99,7 @@ segmentation model (e.g. `rembg`), not colour keying.
 ## 6. Checking results
 
 - Dimensions/format: `magick identify out/x.jpg`; file sizes: `ls -l out/`.
-- Visual difference: `magick compare -metric PSNR a.png b.png null:` (dB on stderr; 120 = identical,
-  exit status 1 means "different", not an error) or a diff image (`magick compare a.png b.png
-  diff.png`). Details in references/web-optimization.md.
+- Visual difference: `magick compare -metric PSNR a.png b.png null:` (dB on stderr; 120 = identical;
+  exits 1 even then, so read the value; `-metric AE` exits 0 only for identical images) or a diff
+  image (`magick compare a.png b.png diff.png`). Details in references/web-optimization.md.
 - Look at it: `read` the image (downscale big ones first) and describe what changed.

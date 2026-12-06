@@ -121,9 +121,15 @@ record("WebP and AVIF smaller than PNG", (d / "out/in.webp").stat().st_size < (d
 psnr = sh("magick compare -metric PSNR in.png out/in.webp null: 2>&1 || true", d).stdout.split()[0]
 record(f"PSNR measurable ({psnr} dB)", 25 < float(psnr) < 120)
 
+r_same = sh("magick compare -metric PSNR in.png in.png null:", d, check=False)
+r_ae = sh("magick compare -metric AE in.png in.png null:", d, check=False)
+record("PSNR exits 1 even for identical images; AE exits 0", r_same.returncode == 1 and r_ae.returncode == 0, f"psnr={r_same.returncode} ae={r_ae.returncode}")
+
 print("== references/game-assets.md")
 d = run_doc("game", SKILL / "references/game-assets.md")
 record("sprite sheet 8 frames → 512x64", size(d / "out/walk-sheet.png") == (512, 64))
+sh("for i in 1 2 3 4; do magick -size 64x64 xc:red f$i.png; done && magick montage f?.png -tile 8x -geometry +0+0 pad-sheet.png", d)
+record("-tile 8x pads 4 frames to 8 tiles (documented)", size(d / "pad-sheet.png") == (512, 64))
 record("sheet sliced back into 8 frames", len(list(d.glob("frames/split-*.png"))) == 8)
 with Image.open(d / "sprite.png") as a, Image.open(d / "out/sprite-4x.png") as b:
     record("pixel art 4x keeps hard pixels (same colours)", b.size == (64, 64) and len(set(b.convert("RGBA").get_flattened_data())) == len(set(a.convert("RGBA").get_flattened_data())))

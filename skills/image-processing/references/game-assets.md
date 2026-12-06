@@ -16,6 +16,9 @@ magick in.png -alpha extract out/alpha-mask.png                                 
 - `montage` sorts files as given: name frames with zero-padded numbers (`walk-01.png`) so `*`
   expands in order. `-geometry +0+0` keeps the frames' own size with no gaps; add `+2+2` and
   `-background none` for padding between tiles.
+- `-tile 8x` always makes rows 8 tiles wide: with fewer frames (or a last row that isn't full) the
+  sheet is padded with empty tiles, and `-crop` gives those back as blank frames. Use `-tile Nx`
+  with N = frame count for a single row, or ignore the blank frames when splitting.
 - Engines often want power-of-two (256, 512, 1024) or multiple-of-4 sizes for compressed textures;
   pad (`-extent`), don't stretch.
 - Keep transparency: `-background none` when extending/padding; check with
