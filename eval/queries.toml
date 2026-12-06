@@ -40,3 +40,29 @@ expect = ""
 [[case]]
 query = "convert this flac album to mp3"
 expect = ""
+
+# desktop-ui-automation
+[[case]]
+query = "click the Save button in the gtk app and check the status label changes"
+expect = "desktop-ui-automation"
+[[case]]
+query = "write an end-to-end test for my Qt desktop application"
+expect = "desktop-ui-automation"
+[[case]]
+query = "fill in the login form of this desktop app and press OK"
+expect = "desktop-ui-automation"
+[[case]]
+query = "xdotool doesn't work on wayland, how do I press buttons in an app from a script"
+expect = "desktop-ui-automation"
+[[case]]
+query = "use the calculator app to compute 12 times 7"
+expect = "desktop-ui-automation"
+[[case]]
+query = "automate the electron app's settings dialog"
+expect = "desktop-ui-automation"
+[[case]]
+query = "pywinauto script to drive notepad"
+expect = "desktop-ui-automation"
+[[case]]
+query = "list the widgets and buttons in this application window"
+expect = "desktop-ui-automation"

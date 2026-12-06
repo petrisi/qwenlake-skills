@@ -50,6 +50,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 
 | Skill | Area | Linux | Windows |
 |---|---|---|---|
+| [desktop-ui-automation](skills/desktop-ui-automation/SKILL.md) | UI testing | verified 2026-12-06 (GNOME 50 Wayland real desktop; GTK3/GTK4/Qt6/Chromium on Xvfb and headless Sway in containers) | unverified |
 | [screen-capture](skills/screen-capture/SKILL.md) | design, UI | verified 2026-12-06 (GNOME 50 Wayland real desktop; X11, wlroots, headless in containers) | unverified |
 
 Scenario tests: `tests/<skill>/run.sh` (rootless Podman). Live agent tests run from the qwenlake

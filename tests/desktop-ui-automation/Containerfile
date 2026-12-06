@@ -1,0 +1,11 @@
+# Throwaway environment for desktop-ui-automation: X11 (Xvfb) and wlroots (headless Sway) displays,
+# a private D-Bus session with the AT-SPI bus, and GTK3, GTK4, Qt6 and Chromium test apps.
+FROM docker.io/library/debian:trixie
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      xvfb xdotool sway wtype dbus dbus-x11 at-spi2-core \
+      python3 python3-gi gir1.2-atspi-2.0 gir1.2-gtk-3.0 gir1.2-gtk-4.0 python3-pyqt6 \
+      gnome-calculator chromium fonts-dejavu-core procps ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd -m tester
+USER tester
+WORKDIR /home/tester

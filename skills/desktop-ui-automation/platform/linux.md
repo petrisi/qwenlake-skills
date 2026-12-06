@@ -1,0 +1,92 @@
+## Linux: the AT-SPI helper
+
+`scripts/atspi-tool.py` in this skill's folder (needs `python3-gi` and the Atspi typelib:
+Debian/Ubuntu `gir1.2-atspi-2.0`, Fedora `at-spi2-core`, Arch `at-spi2-core python-gobject`).
+`--help` lists everything.
+
+```sh
+T=<skill dir>/scripts/atspi-tool.py
+python3 "$T" apps                                    # apps on the accessibility bus, with windows
+python3 "$T" tree gnome-calculator | head -60        # roles, names, actions, text, paths
+python3 "$T" find gnome-calculator --role button --name-contains "="
+python3 "$T" do gnome-calculator --role button --name 7              # default action (click/press/activate)
+python3 "$T" set-text myapp --role text --index 0 --value "Ada"      # editable fields
+python3 "$T" read myapp --role label --name-contains Hello           # name, text, value, states
+python3 "$T" wait myapp --role label --until-text "Hello Ada" --timeout 5
+python3 "$T" wait myapp --role dialog --name-contains Error --timeout 2   # exit 1 = did not appear
+python3 "$T" wait myapp --role dialog --gone --timeout 10
+python3 "$T" focus myapp --role text --name Name     # before keyboard input
+```
+
+Exit codes: 0 ok, 1 not found or condition not met (with a hint), 2 error. `--json` for scripts.
+
+- **App names** are what the app registers: often the program name (`gnome-calculator`, a Python
+  script's file name, `greeter-qt6` from `setApplicationName`). Use `apps` to see them. Apps that
+  register **no name** (Chromium, Electron): select by window title, `title:Greeter`.
+- **Roles** (libatspi 2.5x+): `button` (older docs: "push button"; both accepted), `toggle button`,
+  `text` (GTK/Qt entries), `entry` (web fields in Chromium), `label`, `check box`, `radio button`,
+  `combo box`, `menu item`, `page tab`, `frame` (GTK windows; Qt top-levels can be `filler`), `dialog`.
+- **Action names** differ per toolkit (`click` in GTK, `Press` in Qt, `press` in Chromium);
+  `do` picks the usual one; `--action` chooses another (see `tree` output).
+- Start and wait for an app: `myapp & python3 "$T" wait myapp --role frame --timeout 20`.
+
+## Linux: making apps visible
+
+Tested 2026-12-06:
+
+| Toolkit | Visible by default | Switch |
+|---|---|---|
+| GTK 4, GTK 3 (GNOME apps) | yes | — |
+| Qt 6 (KDE apps, PyQt) | **no** | start with `QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1`, or the session switch |
+| Chromium, Chrome, Electron | **no** (web content) | start with `--force-renderer-accessibility` **and** `ACCESSIBILITY_ENABLED=1` (or the session switch) |
+| Firefox, Java (Swing), LibreOffice | not tested | Firefox follows the session switch; Java needs `java-atk-wrapper` |
+
+Session switch (what a screen reader sets): `python3 "$T" status --enable` affects apps started
+afterwards in this session, until `status --disable` or logout. On the user's desktop ask first and
+switch it back off when done.
+
+## Linux: text and keyboard input
+
+1. **`set-text`** whenever the element is editable (GTK and Qt fields): no focus needed, works on
+   Wayland. Then trigger the action (button) or press Enter as below.
+2. **Web content in Chromium/Electron** refuses `set-text`: `focus` the field, then type.
+3. Typing by environment:
+   - **X11 / Xvfb**: `xdotool type --delay 20 'text'`, `xdotool key Return` (`ctrl+s`, `Tab`).
+   - **wlroots (Sway, Hyprland) / headless Sway**: `wtype 'text' -k Return` — text and keys in
+     **one** call (a separate `wtype -k Return` call was lost in tests).
+   - **GNOME / KDE on Wayland**: no general synthetic input for scripts. Use `do`/`set-text`; for
+     fields that need typing, run the app on a headless display (below). The RemoteDesktop portal
+     (used by dogtail through gnome-ponytail-daemon) can inject input after the user allows it:
+     not covered here. `ydotool` needs root access to `/dev/uinput`: avoid.
+4. **Focus pitfalls**: GTK 4 refuses `focus` over AT-SPI, and pressing a button through AT-SPI can
+   move keyboard focus to that button. Type into a field right after the app starts (it has default
+   focus), use `Tab` to move, or prefer `set-text`. Check the `focused` state before typing.
+
+## Linux: headless test display
+
+Run the app where nothing else can interfere: its own D-Bus session, accessibility bus and display.
+
+```sh
+export T=<skill dir>/scripts/atspi-tool.py      # exported: the inner shell needs it
+dbus-run-session -- bash -c '
+  /usr/libexec/at-spi-bus-launcher --launch-immediately & sleep 1
+  Xvfb :99 -screen 0 1280x800x24 -nolisten tcp & export DISPLAY=:99; sleep 1
+  myapp & python3 "$T" wait myapp --role frame --timeout 20
+  python3 "$T" set-text myapp --role text --value Ada
+  python3 "$T" do myapp --role button --name Greet
+  python3 "$T" wait myapp --role label --until-text "Hello Ada" --timeout 5
+'
+```
+
+Wayland variant: replace Xvfb with headless Sway (`WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1
+WLR_RENDERER=pixman sway -c /dev/null &`, then `WAYLAND_DISPLAY=wayland-1`, `GDK_BACKEND=wayland`).
+The at-spi-bus-launcher path varies: `/usr/libexec/` (Debian, Ubuntu, Fedora) or
+`/usr/lib/at-spi2-core/`. Packages: `xvfb dbus at-spi2-core xdotool`, Sway variant `sway wtype`.
+Screenshots of the test display: screen-capture skill (headless displays).
+
+## Linux: other tools
+
+- **Accerciser** (`accerciser` package): GUI tree explorer for humans; good for finding names.
+- **dogtail** (`pip install dogtail`): Python test library over AT-SPI (`tree.root.application(…)`,
+  `.child(name=…, roleName=…)`, `.click()`); on GNOME Wayland it needs gnome-ponytail-daemon for
+  input. Not tested here; the helper covers the same ground for agents.
