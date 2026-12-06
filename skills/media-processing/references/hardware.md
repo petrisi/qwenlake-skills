@@ -47,7 +47,7 @@ ffmpeg -nostdin -y -init_hw_device qsv=hw -filter_hw_device hw -i in.mp4 -vf "fo
 
 - NVENC needs the proprietary driver. Measured on an RTX 4090 and 5090 (driver 610.74, ffmpeg 9.1,
   Windows): H.264, HEVC and AV1 at 200+ fps for 1080p; 10 parallel encodes on one card all worked
-  (the old consumer limit of 3-5 sessions is gone in current drivers). With several cards, `-gpu 1`
+  (no session limit reached at 10; older consumer drivers allowed only 3-5). With several cards, `-gpu 1`
   picks the second. At the same PSNR `h264_nvenc -preset p5` needed ~17 % more bitrate than x264
   `-preset medium`; `-preset p7 -tune hq -multipass fullres` closes most of the gap.
 - QSV on Linux needs Intel's runtime: `libmfx-gen1.2` (Intel VPL) supports 11th-gen (Tiger Lake)
