@@ -1,6 +1,6 @@
 ---
 name: screen-capture
-description: Take screenshots and screen recordings of the desktop, a window, a screen region or a web page, on the user's real desktop (Wayland GNOME/KDE/wlroots, X11, Windows) or on headless test displays (Xvfb, headless Sway); convert recordings to MP4/WebM/GIF and check captures visually. Use for bug reports, visual checks, documentation images and demo clips. Not for terminal-UI (TUI) capture or recording, or automated UI test flows (see ui-testing), editing or organizing existing images (image-management), or generating images (image-generation).
+description: Take screenshots and screen recordings of the desktop, a window, a screen region or a web page, on the user's real desktop (Wayland GNOME/KDE/wlroots, X11, Windows) or on headless test displays (Xvfb, headless Sway); convert recordings to MP4/WebM/GIF and check captures visually. Use for bug reports, visual checks, documentation images and demo clips. Not for terminal-UI (TUI) capture or recording, or automated UI test flows (see ui-testing), editing or organizing existing images (image-processing, photo-organization), or generating images (image-generation).
 compatibility: Linux (Wayland or X11) and Windows. GNOME on Wayland needs xdg-desktop-portal and python3-gi (preinstalled on GNOME desktops); recording there also needs GStreamer with pipewiresrc.
 metadata:
   platforms: linux, windows

@@ -184,3 +184,35 @@ expect = "photo-organization"
 [[case]]
 query = "add the location from my gpx track to the photos"
 expect = "photo-organization"
+
+# media-processing
+[[case]]
+query = "convert this mkv to mp4 that plays on my phone"
+expect = "media-processing"
+[[case]]
+query = "make this video smaller so I can send it, it must be under 25 MB"
+expect = "media-processing"
+[[case]]
+query = "cut the video from 1:20 to 2:05"
+expect = "media-processing"
+[[case]]
+query = "extract the audio track as mp3"
+expect = "media-processing"
+[[case]]
+query = "the podcast episode is too quiet, normalize it to -16 LUFS"
+expect = "media-processing"
+[[case]]
+query = "join these three clips into one video"
+expect = "media-processing"
+[[case]]
+query = "iphone hdr video looks washed out after converting"
+expect = "media-processing"
+[[case]]
+query = "convert this mp4 video to an animated gif"
+expect = "media-processing"
+[[case]]
+query = "burn the srt subtitles into the video"
+expect = "media-processing"
+[[case]]
+query = "ffmpeg hevc_vaapi no usable encoding entrypoint"
+expect = "media-processing"
