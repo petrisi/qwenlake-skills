@@ -1,7 +1,7 @@
 ---
 name: android-development
 description: Build, run and test native Android apps (Kotlin, Jetpack Compose) from the command line without Android Studio - SDK setup with the new Android CLI (`android`, which replaces sdkmanager) and command-line tools, current AGP/Gradle/JDK/Kotlin/SDK version combinations, creating projects, Gradle builds, headless emulators (KVM, snapshots, several at once), adb (install, logcat, shell, screenshots, UI tree, taps, port forwarding), unit tests and Jetpack Compose/Espresso UI tests on the emulator, release signing, App Bundles and bundletool, and fixing common build and install errors. Not for Flutter or React Native, desktop or web UI testing (ui-testing), or screen recordings of the desktop (screen-capture).
-compatibility: Linux x86_64 with KVM (tested); JDK 17+; Android CLI 1.1, AGP 9.5, Gradle 9.6, SDK 37 as of 2026-12-06.
+compatibility: Linux x86_64 with KVM (tested, plus a real phone, Android 14, over USB and Wi-Fi); JDK 17+; Android CLI 1.1, AGP 9.5, Gradle 9.6, SDK 37 as of 2026-12-06.
 metadata:
   platforms: linux, windows
   requires-bins: java
@@ -145,7 +145,9 @@ adb reverse tcp:8080 tcp:8080
   lines ("Installing layout instrumentation server...") that break the JSON. A first launch may
   still show the splash screen: give taps `--wait`. `android input tap|text|scroll|swipe|key` take selectors
   (`text=OK`, `resource-id=…`) and wait for the element; a missing element exits 1.
-  `android screen capture --annotate -o shot.png` labels elements for vision. Older equivalents:
+  `android screen capture --annotate -o shot.png` labels elements for vision. `android layout`/`input`
+  install a helper app on the device (`com.android.cli.interact.instrumentation`): on someone's
+  phone, remove it afterwards (`adb uninstall com.android.cli.interact.instrumentation`). Older equivalents:
   `adb shell uiautomator dump`, `adb shell input tap X Y`.
 - `adb reverse tcp:8080 tcp:8080`: the app reaches a dev server on the computer at
   `localhost:8080` (or use `10.0.2.2` from the emulator). `adb forward` is the other direction.
