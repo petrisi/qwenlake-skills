@@ -51,6 +51,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 | Skill | Area | Linux | Windows |
 |---|---|---|---|
 | [image-processing](skills/image-processing/SKILL.md) | design, media | verified 2026-12-06 (ImageMagick 7.1, libvips 8.18, encoders on Ubuntu 26.04; every recipe run verbatim) | unverified |
+| [photo-organization](skills/photo-organization/SKILL.md) | media | verified 2026-12-06 (exiftool 13.50, jdupes, rmlint on Ubuntu 26.04; every recipe run verbatim on a generated phone dump and Takeout export) | unverified |
 | [ui-testing](skills/ui-testing/SKILL.md) | UI testing (hub: routing, strategy) | verified 2026-12-06 (routing tested with a live agent) | — |
 | [playwright](skills/playwright/SKILL.md) | UI testing | verified 2026-12-06 (Playwright 1.65.2 on Ubuntu 26.04 and in the official container; test runner, cli, Python) | unverified |
 | [tui-testing](skills/tui-testing/SKILL.md) | UI testing | verified 2026-12-06 (tui-test 0.1.1 on host and in containers: htop, vim, dialog, prompts, qwenlake TUI; tmux, pexpect/pyte, VHS 2) | unverified |

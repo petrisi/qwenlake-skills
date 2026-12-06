@@ -158,3 +158,29 @@ expect = "image-processing"
 [[case]]
 query = "convert iphone heic photos to jpg"
 expect = "image-processing"
+
+# photo-organization
+[[case]]
+query = "sort my phone photos into year and month folders by the date they were taken"
+expect = "photo-organization"
+[[case]]
+query = "rename all photos to their capture date"
+expect = "photo-organization"
+[[case]]
+query = "the videos from my iphone show the wrong time, two hours off from the photos"
+expect = "photo-organization"
+[[case]]
+query = "find duplicate photos in my picture folder"
+expect = "photo-organization"
+[[case]]
+query = "remove gps location from these photos before I share them"
+expect = "photo-organization"
+[[case]]
+query = "google takeout photos all have the wrong date"
+expect = "photo-organization"
+[[case]]
+query = "my camera clock was an hour behind, fix the dates"
+expect = "photo-organization"
+[[case]]
+query = "add the location from my gpx track to the photos"
+expect = "photo-organization"
