@@ -1,12 +1,12 @@
 ---
 name: desktop-ui-automation
-description: Inspect, drive and test native desktop applications (GTK, Qt, Electron/Chromium, Windows apps) through the accessibility API - find buttons and fields by role and name, press them, fill in text, read results and wait for UI states, on Linux (AT-SPI, Wayland and X11) and Windows (UI Automation). Use for GUI tests, checking an app's behaviour, or automating a desktop app. Includes a helper script (atspi-tool.py). Not for web pages in a browser (playwright), terminal UIs (tui-testing), or screenshots and recordings (screen-capture).
+description: Inspect, drive and test native desktop applications (GTK, Qt, Electron/Chromium, Windows apps) through the accessibility API - find buttons and fields by role and name, press them, fill in text, read results and wait for UI states, on Linux (AT-SPI, Wayland and X11) and Windows (UI Automation). Use for end-to-end and GUI tests of desktop applications, checking an app's behaviour, or automating a desktop app. Includes a helper script (atspi-tool.py). Not for web pages in a browser (playwright), terminal UIs (tui-testing), or screenshots and recordings (screen-capture).
 compatibility: Linux with an AT-SPI accessibility bus (any GNOME/KDE desktop; headless displays need dbus and at-spi2-core) and python3-gi; Windows with PowerShell or Python.
 metadata:
   platforms: linux, windows
   verified-linux: "2026-12-06"
   verified-windows: "no"
-  tags: gui testing, desktop app, accessibility, at-spi, atspi, ui automation, click button, fill form, gtk, qt, electron, wayland, x11, xdotool, wtype, dogtail, pywinauto, uia, gui automation, end-to-end test, widget tree
+  tags: gui testing, desktop app, desktop application test, e2e test desktop app, qt app, gtk app, native app, window, accessibility, at-spi, atspi, ui automation, click button, fill form, gtk, qt, electron, wayland, x11, xdotool, wtype, dogtail, pywinauto, uia, gui automation, end-to-end test, widget tree
   sources: "libatspi 2.60 API, GTK 3/4, Qt 6 and Chromium accessibility behaviour tested 2026-12-06 (GNOME 50 Wayland real desktop; Xvfb and headless Sway in containers); Microsoft UI Automation docs"
 ---
 

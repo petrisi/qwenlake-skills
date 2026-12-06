@@ -118,3 +118,17 @@ expect = "playwright"
 [[case]]
 query = "toHaveScreenshot baseline differs between my laptop and CI"
 expect = "playwright"
+
+# ui-testing (hub)
+[[case]]
+query = "how should I test the UI of my application"
+expect = "ui-testing"
+[[case]]
+query = "my UI tests are flaky, they pass sometimes and fail other times"
+expect = "ui-testing"
+[[case]]
+query = "make a test plan for the user interface"
+expect = "ui-testing"
+[[case]]
+query = "which tool should I use to automate testing of my app's interface"
+expect = "ui-testing"
