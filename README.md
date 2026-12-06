@@ -50,7 +50,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 
 | Skill | Area | Linux | Windows |
 |---|---|---|---|
-| [image-processing](skills/image-processing/SKILL.md) | design, media | verified 2026-12-06 (ImageMagick 7.1, libvips 8.18, encoders on Ubuntu 26.04; every recipe run verbatim) | unverified |
+| [image-processing](skills/image-processing/SKILL.md) | design, media | verified 2026-12-06 (ImageMagick 7.1, libvips 8.18, encoders on Ubuntu 26.04; every recipe run verbatim) | verified 2026-12-06 (ImageMagick 7.1.2, libvips 8.18 from winget on Windows 11 23H2; recipes run in PowerShell 7.7, `tests/image-processing/run-windows.ps1`) |
 | [photo-organization](skills/photo-organization/SKILL.md) | media | verified 2026-12-06 (exiftool 13.50, jdupes, rmlint on Ubuntu 26.04; every recipe run verbatim on a generated phone dump and Takeout export) | unverified |
 | [media-processing](skills/media-processing/SKILL.md) | media | verified 2026-12-06 (ffmpeg 8.0, VA-API on Intel UHD 620, Ubuntu 26.04; every recipe run verbatim on generated media) | unverified |
 | [android-development](skills/android-development/SKILL.md) | development | verified 2026-12-06 (Android CLI 1.1, AGP 9.5.3, Gradle 9.6.0, SDK 37, emulator 37.3 on Ubuntu 26.04 with KVM; recipes run verbatim, setup also in a clean container) | unverified |
