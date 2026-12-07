@@ -15,7 +15,8 @@ export default defineConfig({
   },
   // Playwright starts and stops the app server itself.
   webServer: {
-    command: `python3 -m http.server ${port} --bind 127.0.0.1 --directory ../app`,
+    // python3 on Windows is only the Microsoft Store alias (exit 9009)
+    command: `${process.platform === "win32" ? "python" : "python3"} -m http.server ${port} --bind 127.0.0.1 --directory ../app`,
     url: `http://127.0.0.1:${port}/`,
     reuseExistingServer: false,
     stdout: "ignore",
