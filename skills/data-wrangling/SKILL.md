@@ -24,10 +24,11 @@ metadata:
 - **Know the format before reading**: encoding (`file data.csv`), separator (`head -3`), header,
   decimal separator, date format. Guessing wrong gives plausible but wrong numbers.
 - **Count before and after** every step (rows in, rows out, rows dropped) and say so in the report.
-- **DuckDB in agent mode** (DuckDB 2: on when `AI_AGENT`, `CLAUDECODE` or similar variables are set
-  and output is not a terminal) prints Markdown tables **cut to the first and last 20 rows** for
-  results over 1000 rows or 10 KB. Never save query output by redirecting it: use `COPY … TO`, or
-  an explicit output mode (`-csv`, `-json`), which also switches agent mode off.
+- **DuckDB cuts output that isn't going to a terminal**: the default table shows 40 rows
+  ("1500 rows (40 shown)"), and in agent mode (DuckDB 2: on when `AI_AGENT`, `CLAUDECODE` or similar
+  variables are set) a Markdown table cut to the first and last 20 rows of results over 1000 rows or
+  10 KB. Never save query output by redirecting the default output: use `COPY … TO`, or an explicit
+  output mode (`-csv`, `-json`), which also switches agent mode off.
 
 ## 2. Pick the tool
 

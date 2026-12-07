@@ -161,6 +161,8 @@ record(f"(claim) Python csv/pandas swallow TSV rows after a leading quote; QUOTE
 ag = sh("duckdb -c \"select range from range(5000)\" | wc -l", env=dict(ENV, DUCKDB_AGENT_MODE="1")).stdout.strip()
 full = sh("duckdb -csv -c \"select range from range(5000)\" | wc -l", env=dict(ENV, DUCKDB_AGENT_MODE="1")).stdout.strip()
 record(f"(claim) DuckDB agent mode cuts redirected output ({ag} lines) while -csv keeps all ({full})", int(ag) < 100 and full == "5001")
+plain = sh("duckdb -no-agent -c \"select range from range(1500)\" | tail -2", env={k: v for k, v in ENV.items() if k not in ("AI_AGENT", "CLAUDECODE")}).stdout
+record(f"(claim) default table output piped shows 40 of 1500 rows ({' '.join(plain.split())})", "1500 rows" in plain and "40 shown" in plain)
 
 print("== references/recipes.md", flush=True)
 R = blocks(SKILL / "references/recipes.md")
