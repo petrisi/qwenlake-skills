@@ -436,3 +436,36 @@ expect = "windows-registry"
 [[case]]
 query = "grep recursively for a string on my ubuntu server"
 expect = ""
+
+# lxd
+[[case]]
+query = "launch an ubuntu container with lxc and give it 2 cpus"
+expect = "lxd"
+[[case]]
+query = "my lxd containers have no internet after installing docker"
+expect = "lxd"
+[[case]]
+query = "back up an lxd container to another server"
+expect = "lxd"
+[[case]]
+query = "share a host folder into an lxd container, files show as nobody"
+expect = "lxd"
+[[case]]
+query = "forward port 8080 on the host to a container"
+expect = "lxd"
+[[case]]
+query = "evacuate a cluster member for maintenance"
+expect = "lxd"
+[[case]]
+query = "stop the lxd snap from updating automatically"
+expect = "lxd"
+[[case]]
+query = "zfs storage pool for containers is full"
+expect = "lxd"
+[[case]]
+query = "what is the difference between incus and lxd"
+expect = "lxd"
+# near-misses for lxd
+[[case]]
+query = "write a docker compose file for postgres and redis"
+expect = ""
