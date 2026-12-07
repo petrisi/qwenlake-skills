@@ -242,3 +242,32 @@ expect = "android-development"
 [[case]]
 query = "tap a button in the android app from a script"
 expect = "android-development"
+
+# data-wrangling
+[[case]]
+query = "convert this json file to csv"
+expect = "data-wrangling"
+[[case]]
+query = "join two csv files on the email column"
+expect = "data-wrangling"
+[[case]]
+query = "the bank export csv has semicolons and decimal commas, sum the amounts"
+expect = "data-wrangling"
+[[case]]
+query = "read a tsv file in python, some rows disappear"
+expect = "data-wrangling"
+[[case]]
+query = "edit a github actions yaml file without losing the comments"
+expect = "data-wrangling"
+[[case]]
+query = "count 500 errors per hour from the nginx access log"
+expect = "data-wrangling"
+[[case]]
+query = "jq filter to select objects where price is over 10"
+expect = "data-wrangling"
+[[case]]
+query = "xpath query on this xml returns nothing"
+expect = "data-wrangling"
+[[case]]
+query = "read the second sheet of an xlsx file and save it as csv"
+expect = "data-wrangling"
