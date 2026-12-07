@@ -271,3 +271,39 @@ expect = "data-wrangling"
 [[case]]
 query = "read the second sheet of an xlsx file and save it as csv"
 expect = "data-wrangling"
+
+# linux-desktop
+[[case]]
+query = "add a keyboard shortcut in gnome that opens a terminal"
+expect = "linux-desktop"
+[[case]]
+query = "make my script start automatically when I log in"
+expect = "linux-desktop"
+[[case]]
+query = "set firefox as the default browser from the command line"
+expect = "linux-desktop"
+[[case]]
+query = "xrandr does not work, how do I change the screen scaling on wayland"
+expect = "linux-desktop"
+[[case]]
+query = "turn on dark mode with gsettings"
+expect = "linux-desktop"
+[[case]]
+query = "map caps lock to escape on my linux desktop"
+expect = "linux-desktop"
+[[case]]
+query = "change a kde plasma setting with kwriteconfig6 so it applies without logging out"
+expect = "linux-desktop"
+[[case]]
+query = "gnome shell keeps crashing after login, I think it's an extension"
+expect = "linux-desktop"
+[[case]]
+query = "pdfs open in the wrong app when I double-click them"
+expect = "linux-desktop"
+# near-misses for linux-desktop
+[[case]]
+query = "take a screenshot of the whole screen on wayland"
+expect = "screen-capture"
+[[case]]
+query = "click the OK button in a gtk app automatically"
+expect = "desktop-ui-automation"
