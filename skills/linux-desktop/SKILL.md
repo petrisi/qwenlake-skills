@@ -105,10 +105,14 @@ Remove it again (same `p`, `base`, `schema`):
 
 ```sh
 cur=$(gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings)
-new=$(python3 -c 'import ast, sys; l = ast.literal_eval(sys.argv[1].replace("@as ", "")); print([x for x in l if x != sys.argv[2]] or "@as []")' "$cur" "$p")
-gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$new"
+new=$(python3 -c 'import ast, sys; l = ast.literal_eval(sys.argv[1].replace("@as ", "")); print([x for x in l if x != sys.argv[2]] or "")' "$cur" "$p")
+if [ -n "$new" ]; then gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$new"
+else gsettings reset org.gnome.settings-daemon.plugins.media-keys custom-keybindings; fi
 dconf reset -f "$p"
 ```
+
+When the list becomes empty, `reset` puts the key back to *unset*, exactly as before the first
+custom shortcut; writing `"@as []"` works too but leaves an explicit value behind.
 
 - Key names: `<Super>`, `<Primary>` or `<Control>`, `<Alt>`, `<Shift>`, then the key (`t`,
   `Return`, `F12`, `Print`). The command runs without a shell: wrap pipes and `~` in `sh -c '…'`.

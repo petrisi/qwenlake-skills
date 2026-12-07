@@ -174,7 +174,7 @@ try:
     if path:
         p = path.group(1)
         r = run("3 shortcut remove", f"p={shlex.quote(p)}\n" + pick(S, "dconf reset -f"))
-        record("(3) removed: list empty, path reset", dread(KEYS[0]) in ("@as []", "") and not sh(f"dconf dump {p}").stdout.strip(), dread(KEYS[0]))
+        record("(3) removed: list key back to its earlier state, path reset", dread(KEYS[0]) == saved[KEYS[0]] and not sh(f"dconf dump {p}").stdout.strip(), dread(KEYS[0]))
 
     # 4. autostart
     r = run("4 autostart list", pick(S, "list-dependencies xdg-desktop-autostart.target | head"))
