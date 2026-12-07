@@ -98,8 +98,8 @@ maim -s region.png                                # user selects
 import -window root screen.png                    # ImageMagick alternative
 scrot -o screen.png                               # another alternative
 ffmpeg -f x11grab -video_size 1920x1080 -framerate 30 -i "$DISPLAY" -t 10 \
-  -c:v libx264 -preset veryfast -pix_fmt yuv420p clip.mp4
-# region: -video_size 800x600 -i "$DISPLAY+100,50" ; audio: add -f pulse -i default
+  -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -pix_fmt yuv420p clip.mp4
+# region: -video_size 801x601 -i "$DISPLAY+100,50" (the crop keeps odd sizes encodable); audio: add -f pulse -i default
 ```
 
 Packages: `maim xdotool imagemagick scrot ffmpeg`. Screen size: `xdpyinfo | grep dimensions`.

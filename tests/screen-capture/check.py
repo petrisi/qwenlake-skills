@@ -24,7 +24,7 @@ expect = {
     "post-frame-001.png": (640, 400),
     "post-at1s.png": (1280, 800),
 }
-videos = ["x11-record.mp4", "x11-record.gif", "wl-record.mp4"]
+videos = ["x11-record.mp4", "x11-record-odd.mp4", "x11-record.gif", "wl-record.mp4"]
 bad = 0
 
 

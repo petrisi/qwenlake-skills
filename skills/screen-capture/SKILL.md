@@ -84,8 +84,13 @@ there.
   records the room**: only with the user's explicit request. Commands per environment are in the
   platform notes.
 - **Stop cleanly**: recorders finalize the file on SIGINT/Ctrl+C or after a duration flag. A killed
-  recorder (SIGKILL) leaves an unplayable MP4. Run long recordings as a background job and stop with
-  `kill -INT <pid>`.
+  recorder (SIGKILL, a timeout that kills) leaves **nothing usable in any container**: measured after
+  4 s, MP4, MKV and fragmented MP4 were all empty or unreadable (the encoder still held everything).
+  Give a duration (`-t`, `--seconds`), or run long recordings as a background job and stop them
+  with SIGINT (`kill -INT <pid>`), never `kill -9`.
+- **Odd sizes**: H.264 needs an even width and height ("width not divisible by 2"); window and region
+  sizes are often odd. With ffmpeg add `-vf "crop=trunc(iw/2)*2:trunc(ih/2)*2"` (tested with
+  x11grab and gdigrab).
 - **Converting** (trim, GIF, smaller MP4 below) needs **ffmpeg**, which many desktops lack; ask the
   user before installing it (packages in the platform notes). Reviewing frames works without it.
 - **Review a recording**: you cannot watch video. Extract frames and look at them:

@@ -23,7 +23,9 @@ run x11-import-window import -window "$WID" x11-import-window.png
 run x11-maim-window   maim -i "$WID" x11-maim-window.png
 run x11-maim-region   maim -g 400x200+40+40 x11-maim-region.png
 run x11-ffmpeg-record ffmpeg -loglevel error -y -f x11grab -video_size 1280x800 -framerate 15 -i :99 -t 2 \
-  -c:v libx264 -preset veryfast -pix_fmt yuv420p x11-record.mp4
+  -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -pix_fmt yuv420p x11-record.mp4
+run x11-ffmpeg-odd    ffmpeg -loglevel error -y -f x11grab -video_size 801x601 -framerate 15 -i :99+10,10 -t 2 \
+  -vf "crop=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -preset veryfast -pix_fmt yuv420p x11-record-odd.mp4
 run x11-ffmpeg-gif    bash -c 'ffmpeg -loglevel error -y -i x11-record.mp4 -vf "fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" x11-record.gif'
 
 # ------------------------------------------------------------------ wlroots (headless Sway)
