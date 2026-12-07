@@ -349,3 +349,51 @@ expect = ""
 [[case]]
 query = "edit the nginx config on the linux server and reload it"
 expect = ""
+
+# windows-update-and-drivers
+[[case]]
+query = "which windows updates were installed recently on this pc"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "does this windows machine need a restart to finish installing updates"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "the latest cumulative update broke printing, uninstall it"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "install the pending windows updates from powershell over ssh, it says access denied"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "the new graphics driver is crashing, roll it back to the previous version"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "stop windows update from reinstalling the driver I rolled back"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "device manager shows a yellow exclamation mark with code 43"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "back up all third-party drivers before reinstalling windows"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "why does get-hotfix not show the update I just installed"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "stop windows from restarting my pc automatically after updates"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "disable automatic windows updates completely"
+expect = "windows-update-and-drivers"
+[[case]]
+query = "windows rebooted overnight and killed my long running job, how do I prevent that"
+expect = "windows-update-and-drivers"
+# near-misses for windows-update-and-drivers
+[[case]]
+query = "set a registry value to hide file extensions in explorer"
+expect = "windows-registry"
+[[case]]
+query = "update all my apps with winget"
+expect = ""
+[[case]]
+query = "apt upgrade fails on ubuntu with held packages"
+expect = ""
