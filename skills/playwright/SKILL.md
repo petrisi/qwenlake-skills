@@ -6,9 +6,9 @@ metadata:
   platforms: linux, windows
   requires-bins: npx|python3
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: playwright, e2e, end-to-end test, browser automation, web testing, web app, locator, getbyrole, toHaveScreenshot, visual regression, aria snapshot, trace viewer, codegen, playwright cli, headless chromium, form, login, storageState, network mock, page.route, test agents
-  sources: "Playwright 1.65.2 (npm) / 1.65.3 (PyPI) release notes 1.62-1.65 and docs; behaviour tested 2026-12-06 on Ubuntu 26.04 and in mcr.microsoft.com/playwright:v1.65.2-noble"
+  sources: "Playwright 1.65.2 (npm) / 1.65.3 (PyPI) release notes 1.62-1.65 and docs; behaviour tested 2026-12-06 on Ubuntu 26.04 and in mcr.microsoft.com/playwright:v1.65.2-noble; Windows 11 23H2 desktop session with Node 26 and Playwright 1.65.2 tested 2026-12-07 (incl. failed-logon measurements)"
 ---
 
 # Playwright
