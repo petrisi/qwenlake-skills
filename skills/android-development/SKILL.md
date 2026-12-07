@@ -6,9 +6,9 @@ metadata:
   platforms: linux, windows
   requires-bins: java
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: android, android sdk, android cli, sdkmanager, avdmanager, adb, emulator, avd, kvm, gradle, gradlew, agp, android gradle plugin, kotlin, jetpack compose, apk, aab, app bundle, bundletool, apksigner, keystore, signing, logcat, instrumented tests, espresso, compose ui test, compose test rule, ui test android app, testTag, r8, proguard, minsdk, targetsdk, compilesdk, install failed
-  sources: "developer.android.com (AGP 9.0-9.5 release notes, About AGP compatibility table, built-in Kotlin migration, Android CLI docs, Play target API requirements), Android CLI 1.1.17123800, cmdline-tools 24.0, emulator 37.3.10, platform-tools 37.0.3, bundletool 1.18.3; all recipes tested 2026-12-06 on Ubuntu 26.04"
+  sources: "developer.android.com (AGP 9.0-9.5 release notes, About AGP compatibility table, built-in Kotlin migration, Android CLI docs, Play target API requirements), Android CLI 1.1.17123800, cmdline-tools 24.0, emulator 37.3.10, platform-tools 37.0.3, bundletool 1.18.3; all recipes tested 2026-12-06 on Ubuntu 26.04; Windows 11 (PowerShell 7, JDK 21, Android CLI from winget, Android Studio SDK, Nokia X30 over USB) tested 2026-12-07 without the emulator"
 ---
 
 # Android development
