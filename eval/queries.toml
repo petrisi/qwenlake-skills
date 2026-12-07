@@ -307,3 +307,45 @@ expect = "screen-capture"
 [[case]]
 query = "click the OK button in a gtk app automatically"
 expect = "desktop-ui-automation"
+
+# windows-registry
+[[case]]
+query = "add a folder to my user PATH on windows without breaking the %USERPROFILE% entries"
+expect = "windows-registry"
+[[case]]
+query = "back up this registry key before I change it and restore it if something goes wrong"
+expect = "windows-registry"
+[[case]]
+query = 'set a DWORD value under HKLM\SOFTWARE\Policies from powershell'
+expect = "windows-registry"
+[[case]]
+query = "list all installed programs from the uninstall registry keys, including 32-bit ones"
+expect = "windows-registry"
+[[case]]
+query = "what programs start automatically at login on this windows machine (run keys)"
+expect = "windows-registry"
+[[case]]
+query = "my .reg file imported but the ä and ö came out as garbage"
+expect = "windows-registry"
+[[case]]
+query = "change a setting in the default user profile so new accounts get it (ntuser.dat)"
+expect = "windows-registry"
+[[case]]
+query = "reg add hangs in my script and never finishes"
+expect = "windows-registry"
+[[case]]
+query = "which windows 11 version and build is this, ProductName says windows 10"
+expect = "windows-registry"
+# near-misses for windows-registry (other skills, not in this pack yet)
+[[case]]
+query = "install 7-zip and keep it updated with winget"
+expect = ""
+[[case]]
+query = "the laptop is slow, find what is using the cpu and disk"
+expect = ""
+[[case]]
+query = "turn on bitlocker and check the firewall rules"
+expect = ""
+[[case]]
+query = "edit the nginx config on the linux server and reload it"
+expect = ""
