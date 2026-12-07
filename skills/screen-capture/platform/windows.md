@@ -84,7 +84,12 @@ Interactive alternatives: Snipping Tool's recorder, Xbox Game Bar (`Win+Alt+R`).
 `msedge` is not on PATH in PowerShell (only Start-Process finds it): call it by its path. Edge
 prints harmless `ERROR:` log lines; check for the file ("… bytes written to file").
 
+**Always pass one reused `--user-data-dir`.** Without it every headless run starts a new profile,
+and each new profile costs a failed Windows logon (Chromium tests the account for a blank
+password): ten screenshots within 10 minutes locked the account under the default lockout policy,
+which also blocks SSH. With the folder below, only its first use costs one.
+
 ```powershell
 $dir = $env:QWENLAKE_ARTIFACTS ?? $env:TEMP; New-Item -ItemType Directory -Force $dir | Out-Null
-& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless --hide-scrollbars --window-size=1280,800 "--screenshot=$dir\page.png" https://example.org/
+& "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" --headless --hide-scrollbars --window-size=1280,800 "--user-data-dir=$env:LOCALAPPDATA\qwenlake\edge-headless" "--screenshot=$dir\page.png" https://example.org/
 ```
