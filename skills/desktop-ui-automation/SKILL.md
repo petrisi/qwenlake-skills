@@ -5,9 +5,9 @@ compatibility: Linux with an AT-SPI accessibility bus (any GNOME/KDE desktop; he
 metadata:
   platforms: linux, windows
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: gui testing, desktop app, desktop application test, e2e test desktop app, qt app, gtk app, native app, window, accessibility, at-spi, atspi, ui automation, click button, fill form, gtk, qt, electron, wayland, x11, xdotool, wtype, dogtail, pywinauto, uia, gui automation, end-to-end test, widget tree
-  sources: "libatspi 2.60 API, GTK 3/4, Qt 6 and Chromium accessibility behaviour tested 2026-12-06 (GNOME 50 Wayland real desktop; Xvfb and headless Sway in containers); Microsoft UI Automation docs"
+  sources: "libatspi 2.60 API, GTK 3/4, Qt 6 and Chromium accessibility behaviour tested 2026-12-06 (GNOME 50 Wayland real desktop; Xvfb and headless Sway in containers); Microsoft UI Automation docs; Windows 11 23H2 desktop session, PowerShell 7.7 UIA, Calculator, WinForms, Edge 158, pywinauto 0.6.9: tested 2026-12-07"
 ---
 
 # Desktop UI automation

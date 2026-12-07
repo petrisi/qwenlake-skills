@@ -58,7 +58,7 @@ eval/queries.toml       # retrieval eval: realistic requests → expected skill
 | [ui-testing](skills/ui-testing/SKILL.md) | UI testing (hub: routing, strategy) | verified 2026-12-06 (routing tested with a live agent) | — |
 | [playwright](skills/playwright/SKILL.md) | UI testing | verified 2026-12-06 (Playwright 1.65.2 on Ubuntu 26.04 and in the official container; test runner, cli, Python) | unverified |
 | [tui-testing](skills/tui-testing/SKILL.md) | UI testing | verified 2026-12-06 (tui-test 0.1.1 on host and in containers: htop, vim, dialog, prompts, qwenlake TUI; tmux, pexpect/pyte, VHS 2) | unverified |
-| [desktop-ui-automation](skills/desktop-ui-automation/SKILL.md) | UI testing | verified 2026-12-06 (GNOME 50 Wayland real desktop; GTK3/GTK4/Qt6/Chromium on Xvfb and headless Sway in containers) | unverified |
+| [desktop-ui-automation](skills/desktop-ui-automation/SKILL.md) | UI testing | verified 2026-12-06 (GNOME 50 Wayland real desktop; GTK3/GTK4/Qt6/Chromium on Xvfb and headless Sway in containers) | verified 2026-12-07 (Windows 11 23H2 desktop session: PowerShell UI Automation on Calculator, WinForms and Edge page content, pywinauto; `tests/desktop-ui-automation/run-windows.ps1`) |
 | [screen-capture](skills/screen-capture/SKILL.md) | design, UI | verified 2026-12-06 (GNOME 50 Wayland real desktop; X11, wlroots, headless in containers) | verified 2026-12-07 (Windows 11 23H2 desktop session via `tests/run-in-session.ps1`: .NET screen and PrintWindow captures, gdigrab/ddagrab, Edge headless; `tests/screen-capture/run-windows.ps1`) |
 
 Scenario tests: `tests/<skill>/run.sh` (rootless Podman). Live agent tests run from the qwenlake
