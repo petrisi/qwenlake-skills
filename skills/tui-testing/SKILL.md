@@ -5,9 +5,9 @@ compatibility: tui-test CLI (single binary) recommended; fallbacks need tmux or 
 metadata:
   platforms: linux, windows
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: tui, terminal ui, terminal app, console app, cli testing, keystrokes, key presses, terminal screenshot, readme demo, demo gif, interactive prompt, tui-test, tmux, send-keys, capture-pane, pexpect, pyte, expect, vhs, tape, terminal screenshot, terminal gif, asciinema, end-to-end test, ncurses, ratatui, textual, bubbletea
-  sources: "tui-test 0.1.1 (github.com/microsoft/tui-test, docs and CLI tested 2026-12-06); VHS v2.0.0 release notes; tmux 3.6, pexpect 4.9, pyte 0.8 tested in containers"
+  sources: "tui-test 0.1.1 (github.com/microsoft/tui-test, docs and CLI tested 2026-12-06); VHS v2.0.0 release notes; tmux 3.6, pexpect 4.9, pyte 0.8 tested in containers; Windows 11 23H2 (over SSH, ConPTY): tui-test 0.1.1, pywinpty + pyte, pexpect PopenSpawn tested 2026-12-07"
 ---
 
 # Terminal UI testing
