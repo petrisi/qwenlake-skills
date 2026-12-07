@@ -6,7 +6,8 @@ param([string]$Out = (Join-Path ([IO.Path]::GetTempPath()) "dataskill-$PID"))
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $skill = (Join-Path $PSScriptRoot '..\..\skills\data-wrangling' | Resolve-Path).Path
-Remove-Item -Recurse -Force $Out -ErrorAction Ignore; New-Item -ItemType Directory -Force $Out | Out-Null; Set-Location $Out
+if ((Test-Path $Out) -and (Get-ChildItem -Force $Out | Select-Object -First 1)) { throw "-Out $Out is not empty: give a new folder" }
+New-Item -ItemType Directory -Force $Out | Out-Null; Set-Location $Out
 $script:results = @()
 function Record([string]$name, [bool]$ok, [string]$detail = '') {
     $script:results += $ok
