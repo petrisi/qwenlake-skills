@@ -397,3 +397,42 @@ expect = ""
 [[case]]
 query = "apt upgrade fails on ubuntu with held packages"
 expect = ""
+
+# coreutils-windows
+[[case]]
+query = "what is the powershell equivalent of grep -rn"
+expect = "coreutils-windows"
+[[case]]
+query = "tail -f a log file on windows"
+expect = "coreutils-windows"
+[[case]]
+query = "rm -rf a folder in powershell"
+expect = "coreutils-windows"
+[[case]]
+query = "curl -X POST fails in windows powershell with a parameter error"
+expect = "coreutils-windows"
+[[case]]
+query = "Get-Content says the file does not exist but it is there, the name has square brackets"
+expect = "coreutils-windows"
+[[case]]
+query = "ripgrep prints nothing when I run it from my script"
+expect = "coreutils-windows"
+[[case]]
+query = "the file I wrote with > in powershell 5 is utf-16, how do I get utf-8"
+expect = "coreutils-windows"
+[[case]]
+query = "which command on windows to find where an exe is"
+expect = "coreutils-windows"
+[[case]]
+query = "install ripgrep, fd and the gnu coreutils on windows"
+expect = "coreutils-windows"
+[[case]]
+query = "robocopy returned exit code 1, did it fail"
+expect = "coreutils-windows"
+# near-misses for coreutils-windows
+[[case]]
+query = "make an environment variable permanent for my windows user"
+expect = "windows-registry"
+[[case]]
+query = "grep recursively for a string on my ubuntu server"
+expect = ""
