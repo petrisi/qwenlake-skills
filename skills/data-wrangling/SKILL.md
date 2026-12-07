@@ -5,10 +5,11 @@ compatibility: jq 1.7+ (1.8.1 tested); DuckDB 1.x/2.x (2.0.1 tested); Miller 6; 
 metadata:
   platforms: linux, windows
   requires-bins: jq|duckdb|mlr|python3
+  requires-bins-windows: jq|duckdb|mlr|python
   verified-linux: "2026-12-07"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: jq, yq, yaml, json, ndjson, jsonl, csv, tsv, excel, xlsx, duckdb, sql on csv, miller, mlr, csvkit, csvlook, sqlite, pandas, join csv, merge csv, filter json, convert json to csv, convert csv to json, encoding, utf-8, windows-1252, bom, decimal comma, semicolon csv, bank export, parquet, xml, xmlstarlet, xpath, namespace, logs, nginx log, access log, journalctl, log parsing, errors per hour
-  sources: "jq 1.8.1 manual, DuckDB 2.0 docs (read_csv, agent mode), Miller 6 docs, mikefarah yq v4 docs, PyYAML 6.0.3, xmlstarlet 1.6.1; all recipes tested 2026-12-07 on Ubuntu 26.04"
+  sources: "jq 1.8.1 manual, DuckDB 2.0 docs (read_csv, agent mode), Miller 6 docs, mikefarah yq v4 docs, PyYAML 6.0.3, xmlstarlet 1.6.1; all recipes tested 2026-12-07 on Ubuntu 26.04; Windows 11 23H2, PowerShell 7.7: jq 1.8.2, yq 4.54.3, DuckDB 2.0.1, Miller 6.23.1 (winget), csvkit and pandas tested 2026-12-07"
 ---
 
 # Data wrangling
