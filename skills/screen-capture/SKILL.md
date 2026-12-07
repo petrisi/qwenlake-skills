@@ -5,9 +5,9 @@ compatibility: Linux (Wayland or X11) and Windows. GNOME on Wayland needs xdg-de
 metadata:
   platforms: linux, windows
   verified-linux: "2026-12-06"
-  verified-windows: "no"
+  verified-windows: "2026-12-07"
   tags: screenshot, screen capture, screen recording, screencast, record screen, capture window, grab screen, wayland, x11, gnome, kde, sway, grim, portal, xvfb, headless display, gif, mp4, video clip, bug report, visual check
-  sources: "xdg-desktop-portal docs (Screenshot, ScreenCast, host Registry), GNOME 50 behaviour tested 2026-12-06; grim, wf-recorder, maim, ImageMagick, FFmpeg, Chromium headless docs (checked 2026-12-06)"
+  sources: "xdg-desktop-portal docs (Screenshot, ScreenCast, host Registry), GNOME 50 behaviour tested 2026-12-06; grim, wf-recorder, maim, ImageMagick, FFmpeg, Chromium headless docs (checked 2026-12-06). Windows 11 23H2 desktop session, PowerShell 7.7, ffmpeg 9.1, Edge 158: tested 2026-12-07 (100 % display scaling only)"
 ---
 
 # Screen capture
