@@ -10,7 +10,9 @@ gsettings get org.gnome.shell enabled-extensions
 
 - `gnome-extensions install --force ext.zip` unpacks into `~/.local/share/gnome-shell/extensions/`,
   but **on Wayland the running shell does not load a new extension**: the user must log out and in
-  (Alt+F2 `r` restarted the shell only on X11). Then `gnome-extensions enable UUID`.
+  (Alt+F2 `r` restarted the shell only on X11). Then `gnome-extensions enable UUID`. Until then
+  `info`, `enable` and also `uninstall` say the extension doesn't exist; to take back a fresh install
+  before logging out, delete its folder `~/.local/share/gnome-shell/extensions/UUID` (ask first).
 - Enable and disable apply immediately for extensions the shell already knows.
 - An extension made for an older GNOME is refused ("OUT OF DATE" in `info`). Forcing it
   (`disable-extension-version-validation`) is the usual cause of a crashing shell: say so before suggesting it.

@@ -26,9 +26,10 @@ loginctl show-session "$(loginctl show-user "$USER" -p Display --value)" -p Type
   Wayland: use the desktop's own tool from the table below.
 - `$XDG_SESSION_TYPE` is empty over SSH and in cron/systemd: ask `loginctl` (above) instead.
   `XDG_SESSION_ID` is often unset in terminals; `show-user … -p Display` finds the graphical session.
-- From SSH, cron or a systemd unit, settings commands need the session bus:
-  `export XDG_RUNTIME_DIR=/run/user/$(id -u)` (and `DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus`).
-  Without it **`gsettings set` prints a dconf warning, exits 0 and changes nothing** (measured).
+- From SSH, cron or a systemd unit, settings *changes* need the session bus:
+  `export XDG_RUNTIME_DIR=/run/user/$(id -u)` is enough (the bus is found at `$XDG_RUNTIME_DIR/bus`).
+  Without it **`gsettings set` prints a dconf warning, exits 0 and changes nothing** (measured);
+  reads (`gsettings get`, `dconf read`) work without it, so a read-back can look fine while the write failed.
 
 | Task | GNOME | KDE Plasma 6 | wlroots (Sway, Hyprland…) | X11 |
 |---|---|---|---|---|
@@ -148,7 +149,8 @@ systemctl --user list-dependencies xdg-desktop-autostart.target | grep notes
 ```
 
 - **`Exec` is not a shell line**: no `$VAR`, `~`, `'…'`, pipes, `;` or `sleep 10; …`
-  (`desktop-file-validate` rejects them). Point it at a program or script by absolute path (the
+  (`desktop-file-validate` rejects them unquoted; `sh -c "…"` in double quotes passes, but keep the
+  logic in a script). Point it at a program or script by absolute path (the
   unquoted `<<EOF` above writes `$HOME` out); a path with spaces goes in double quotes. Put
   delays and pipelines in the script: `X-GNOME-Autostart-Delay` is ignored when systemd starts
   autostart entries.
@@ -160,8 +162,9 @@ systemctl --user list-dependencies xdg-desktop-autostart.target | grep notes
   `Hidden=true` (the user's file wins by name). `X-GNOME-Autostart-enabled=false`, which older
   tools write, still makes a unit that starts (measured). Deleting from `/etc/xdg/autostart` breaks
   on updates.
-- Entries with `X-GNOME-Autostart-Phase=` never become units: GNOME starts those itself.
-  `OnlyShowIn=GNOME;` / `NotShowIn=KDE;` limit an entry to desktops.
+- Entries with `X-GNOME-Autostart-Phase=` are GNOME's own: with `OnlyShowIn=GNOME;` they get no
+  unit; otherwise the unit has an `ExecCondition` that skips it on GNOME (systemd 259, measured; the
+  man page's table says no unit at all). `OnlyShowIn=GNOME;` / `NotShowIn=KDE;` limit an entry to desktops.
 
 **A long-running user service** (restart on failure, logs in the journal) is better as a unit that
 follows the graphical session:
@@ -230,7 +233,8 @@ gsettings get org.gnome.desktop.peripherals.mouse speed      # -1.0 … 1.0
 
 - Layout variants are `('xkb', 'fi+mac')`, `('xkb', 'us+altgr-intl')`; option names from
   `grep -E 'caps:|compose:|ctrl:' /usr/share/X11/xkb/rules/evdev.lst`. Changing `xkb-options` replaces the whole list:
-  read it, add or remove one entry, write it back.
+  read it, add or remove one entry, write it back. Change it once and check; don't toggle it
+  quickly (a GNOME Shell freeze followed a fast add-and-remove in testing; cause not confirmed).
 - `localectl set-keymap` / `set-x11-keymap` (root) set the console, login screen and new-user
   defaults, not the running GNOME session.
 - KDE: `kxkbrc` group `Layout` (`LayoutList=us,fi`, `Options=caps:escape`, `Use=true`) + the
@@ -291,7 +295,10 @@ xdg-open 'notes://today'
 ## 8. Clipboard, notifications, portals
 
 - Clipboard on Wayland: `wl-copy` / `wl-paste` (package wl-clipboard); `xclip`/`xsel` only reach
-  XWayland apps. `wl-paste --list-types` shows what is offered (text, image/png…).
+  XWayland apps. `wl-paste --list-types` shows what is offered (text, image/png…). In scripts read
+  text with `wl-paste --type text/plain`: the inferred type can fail ("not available as inferred
+  output type"), e.g. when saving the user's clipboard before changing it. No trailing newline:
+  `wl-paste --no-newline`, but `wl-copy --trim-newline` (`-n` in both).
 - `notify-send 'Backup done' 'Copied 1204 files'` (package libnotify-bin); `-u critical`, `-t 5000`.
 - Screen sharing, file pickers and screenshots of sandboxed and Wayland apps go through
   xdg-desktop-portal: if sharing shows a black screen or no picker,

@@ -9,8 +9,11 @@ Safety:
 - Records the exact dconf value (or "unset") of every key it touches and the bytes of
   ~/.config/mimeapps.list, then writes OUTDIR/restore.sh BEFORE changing anything; the same
   restore runs in a finally block. If the run is killed, run `sh OUTDIR/restore.sh`.
-- Changes are visible briefly: dark mode flips, a test shortcut (Super+Alt+T) and a test XKB option
-  (compose:ralt) exist for a few seconds. Display settings are only verified (gdctl -V), never applied.
+- Changes are visible briefly: dark mode flips and a test shortcut (Super+Alt+T) exists for a few
+  seconds. Display settings are only verified (gdctl -V), never applied. Keyboard settings are only
+  read: changing XKB options while GNOME Shell runs is a candidate cause of a shell freeze seen
+  2026-12-07 (dconf worker spinning, compositor blocked), so the test never writes them.
+- Do not run it while another agent tests the same desktop.
 Needs: GNOME 50 Wayland session, gdctl, gsettings, dconf, xdg-utils, desktop-file-utils, python3.
 """
 import os
@@ -39,7 +42,6 @@ CREATED_FILES = [
     HOME / ".config/systemd/user/notes-sync.service",
     HOME / ".config/systemd/user/graphical-session.target.wants/notes-sync.service",
     HOME / ".local/share/applications/notes-viewer.desktop",
-    HOME / ".local/share/applications/mimeinfo.cache",
     HOME / ".cache/notes-viewer.log",
 ]
 CREATED_DIRS = [  # removed only if they did not exist before and are empty afterwards
@@ -54,7 +56,9 @@ KEYS = [
     "/org/gnome/desktop/interface/color-scheme",
     "/org/gnome/desktop/input-sources/xkb-options",
 ]
-MIMEAPPS = HOME / ".config/mimeapps.list"
+# Files the run changes but that may already exist: saved byte for byte, put back (or removed if
+# they did not exist).
+BACKED_UP = [HOME / ".config/mimeapps.list", HOME / ".local/share/applications/mimeinfo.cache"]
 UNITS = ["notes-sync.service", "app-notes\\x2dsync@autostart.service"]
 
 
@@ -96,10 +100,12 @@ if existing:
     sys.exit(f"refusing to run: would overwrite {existing}")
 dirs_before = {d: d.exists() for d in CREATED_DIRS}
 saved = {k: dread(k) for k in KEYS}
-mime_backup = out / "mimeapps.list.before"
-mime_existed = MIMEAPPS.exists()
-if mime_existed:
-    mime_backup.write_bytes(MIMEAPPS.read_bytes())
+backups = {}
+for f in BACKED_UP:
+    b = out / (f.name + ".before")
+    backups[f] = b if f.exists() else None
+    if f.exists():
+        b.write_bytes(f.read_bytes())
 media_before = sh("dconf dump /org/gnome/settings-daemon/plugins/media-keys/").stdout
 
 lines = ["#!/bin/sh", "# Puts back everything tests/linux-desktop/run.py may have changed."]
@@ -111,10 +117,11 @@ for n in range(10):  # shortcut paths that were empty before the run
     cp = f"/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom{n}/"
     if not sh(f"dconf dump {cp}").stdout.strip():
         lines.append(f"dconf reset -f {cp}")
-if mime_existed:
-    lines.append(f"cp {shlex.quote(str(mime_backup))} {shlex.quote(str(MIMEAPPS))}")
-else:
-    lines.append(f"rm -f -- {shlex.quote(str(MIMEAPPS))}")
+for f, b in backups.items():
+    if b:
+        lines.append(f"cp {shlex.quote(str(b))} {shlex.quote(str(f))}")
+    else:
+        lines.append(f"rm -f -- {shlex.quote(str(f))}")
 for f in CREATED_FILES:
     lines.append(f"rm -f -- {shlex.quote(str(f))}")
 for d, was in dirs_before.items():
@@ -130,9 +137,9 @@ def restore_all():
     sh(f"sh {shlex.quote(str(restore))}")
     after = {k: dread(k) for k in KEYS}
     left = [str(p) for p in CREATED_FILES if p.exists()] + [str(d) for d, was in dirs_before.items() if not was and d.exists()]
-    mime_ok = (MIMEAPPS.read_bytes() == mime_backup.read_bytes()) if mime_existed else not MIMEAPPS.exists()
+    mime_ok = all((f.exists() and f.read_bytes() == b.read_bytes()) if b else not f.exists() for f, b in backups.items())
     media_after = sh("dconf dump /org/gnome/settings-daemon/plugins/media-keys/").stdout
-    record("(restore) dconf keys, mimeapps.list, shortcuts exactly as before; no files left",
+    record("(restore) dconf keys, mimeapps.list, mimeinfo.cache, shortcuts exactly as before; no files left",
            after == saved and not left and mime_ok and media_after == media_before,
            f"keys {saved} -> {after}; left {left}; mime {mime_ok}; media same {media_after == media_before}")
 
@@ -235,11 +242,6 @@ try:
     # 6. input
     r = run("6 input read", pick(S, "input-sources sources"))
     record("(6) input sources read", "xkb" in r.stdout, r.stdout)
-    cur = sh("gsettings get org.gnome.desktop.input-sources xkb-options").stdout.strip()
-    sh("""python3 -c 'import ast,subprocess,sys; l=ast.literal_eval(sys.argv[1].replace("@as ","")); l.append("compose:ralt"); subprocess.run(["gsettings","set","org.gnome.desktop.input-sources","xkb-options",str(l)])' """ + shlex.quote(cur))
-    added = "compose:ralt" in sh("gsettings get org.gnome.desktop.input-sources xkb-options").stdout
-    sh(f"dconf write {KEYS[2]} {shlex.quote(saved[KEYS[2]])}" if saved[KEYS[2]] else f"dconf reset {KEYS[2]}")
-    record("(6) read-modify-write of xkb-options works and is undone", added and dread(KEYS[2]) == saved[KEYS[2]])
     r = sh("grep -cE 'caps:|compose:|ctrl:' /usr/share/X11/xkb/rules/evdev.lst")
     record("(6) xkb option names found in evdev.lst", int(r.stdout.strip() or 0) > 20, r.stdout)
 
