@@ -469,3 +469,36 @@ expect = "lxd"
 [[case]]
 query = "write a docker compose file for postgres and redis"
 expect = ""
+
+# build123d
+[[case]]
+query = "model an L-bracket with two mounting holes and export it as STL for 3D printing"
+expect = "build123d"
+[[case]]
+query = "install the build123d mcp server for qwenlake"
+expect = "build123d"
+[[case]]
+query = "upgrade build123d-mcp to the latest version"
+expect = "build123d"
+[[case]]
+query = "render the cad part to a png so I can look at it"
+expect = "build123d"
+[[case]]
+query = "check that the pin fits in the hole with 0.1 mm clearance"
+expect = "build123d"
+[[case]]
+query = "export the enclosure as STEP for my mechanical engineer"
+expect = "build123d"
+[[case]]
+query = "parametric case for a raspberry pi with opencascade"
+expect = "build123d"
+[[case]]
+query = "build123d session lost its state between mcp calls"
+expect = "build123d"
+# near-misses for build123d
+[[case]]
+query = "resize this png and convert it to webp"
+expect = ""
+[[case]]
+query = "slice the stl in prusaslicer and send it to the printer"
+expect = ""
