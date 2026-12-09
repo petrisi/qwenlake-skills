@@ -52,6 +52,7 @@ Python 3.11+. No output means valid; the last line of an error gives line and co
 
 ## Install (ask the user first)
 
-- yamllint: `pipx install yamllint`; Linux also `sudo apt install yamllint`.
+- yamllint: `pipx install yamllint`, then `pipx ensurepath` and a new shell (pipx itself:
+  `python -m pip install --user pipx`); Linux also `sudo apt install yamllint`.
 - actionlint: Windows `winget install --id rhysd.actionlint --exact` (`kjanat.actionlint` is a
   different package); Linux: the release archive from github.com/rhysd/actionlint/releases.

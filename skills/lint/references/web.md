@@ -40,8 +40,8 @@ npx --yes html-validate@11 --preset standard,a11y -f text <files>
   (`recommended`) adds style rules such as no inline `style`.
 - With a project config: the `npx --no --` command in the table above.
 - Version 11 needs Node.js 22.22+ or 24.8+ (`node --version`). On Node.js 20: `html-validate@9`.
-- Windows: relative paths with forward slashes (`pages/index.html`). With backslashes it reports
-  "No files matching patterns" and checks nothing.
+- Windows with `html-validate@9`: relative paths with forward slashes (`pages/index.html`). With
+  backslashes it reports "No files matching patterns" and checks nothing (version 11 is fine).
 
 For an .html file run both: html-validate checks the markup, biome the CSS and JS inside it.
 

@@ -1,6 +1,7 @@
 # Python
 
-The command is `python3` on Linux and `python` (or `py`) on Windows.
+The command is `python3` on Linux and `python` (or `py`) on Windows; there `python3` can be the
+Microsoft Store stub (exit code 9009).
 
 ## Project linter
 
