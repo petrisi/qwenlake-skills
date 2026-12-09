@@ -502,3 +502,42 @@ expect = ""
 [[case]]
 query = "slice the stl in prusaslicer and send it to the printer"
 expect = ""
+
+# lint
+[[case]]
+query = "lint the python script you just wrote"
+expect = "lint"
+[[case]]
+query = "check this html page for errors before I publish it"
+expect = "lint"
+[[case]]
+query = "validate my css and javascript files"
+expect = "lint"
+[[case]]
+query = "run shellcheck on the backup script"
+expect = "lint"
+[[case]]
+query = "is there a syntax error in this powershell script"
+expect = "lint"
+[[case]]
+query = "run clippy on the rust crate and fix the warnings"
+expect = "lint"
+[[case]]
+query = "check the github actions workflow for mistakes"
+expect = "lint"
+[[case]]
+query = "the yaml config fails to load, find the problem"
+expect = "lint"
+[[case]]
+query = "static analysis of the code I changed, ruff or eslint"
+expect = "lint"
+[[case]]
+query = "make sure the generated web page has valid markup and accessibility"
+expect = "lint"
+# near-misses for lint
+[[case]]
+query = "write end-to-end tests for the login form"
+expect = "playwright"
+[[case]]
+query = "convert this csv to json and filter the rows"
+expect = "data-wrangling"
