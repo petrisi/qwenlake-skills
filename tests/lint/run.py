@@ -30,6 +30,8 @@ FILES = {
     "bad.js": "const a = { k: 1, k: 2 };\nfunction f(x) {\n  if (x == NaN) return 1;\n  return 2;\n  console.log('never');\n}\nconsole.log(a, f(1));\n",
     "syntax.js": "function f( { return 1 }\n",
     "clean.js": "const a = { k: 1 };\nconsole.log(a.k);\n",
+    "clean.mjs": "export const a = 1;\n",
+    "jsonc/tsconfig.json": "{\n  // comments are allowed here\n  \"compilerOptions\": { \"strict\": true }\n}\n",
     "bad.ts": "function add(a: number, b: number): number {\n  return a + b;\n}\nconst s: string = add(1, 2);\nconsole.log(s);\n",
     "bad.css": "body { colr: red; margin: 10pxx; }\n@mediaa screen { p { color: red; } }\n",
     "clean.css": "body {\n  color: red;\n  margin: 10px;\n}\n",
@@ -41,12 +43,14 @@ FILES = {
                   "<p>Text <a href=\"https://example.org/\">the example site</a></p>\n<img src=\"a.png\" alt=\"A\">\n</main>\n</body>\n</html>\n",
     "bad.json": "{ \"a\": 1, \"b\": 2, }\n",
     "clean.json": "{ \"a\": 1 }\n",
+    "bom.json": "﻿{ \"a\": 1 }\n",
     # YAML / TOML / workflows
     "bad.yaml": "key: 1\nkey: 2\n",
     "syntax.yaml": "a: [1, 2\n",
     "clean.yaml": "a: 1\nb: [1, 2]\n",
     "bad.toml": "a = 1\na = 2\n",
     "clean.toml": "a = 1\n[t]\nb = 'x'\n",
+    "bom.toml": "﻿a = 1\n",
     ".github/workflows/bad.yml": "on: push\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n"
                                 "      - run: echo \"${{ github.event.head_commit.message }}\"\n",
     # shell / PowerShell
@@ -58,7 +62,10 @@ FILES = {
     "clean.ps1": "function Get-Thing {\n    param([string]$Path)\n    Get-ChildItem -Path $Path | ForEach-Object { $_.Name }\n}\n",
 }
 
-RUST_BAD = "fn main() {\n    let v = vec![1, 2, 3];\n    let x = 5;\n    if v.len() == 0 { println!(\"empty\"); }\n}\n"
+# A clean result: exit 0 and no diagnostic lines (biome and html-validate exit 0 on warnings).
+DIAG = re.compile(r"(?im)^\s*[×!]\s|\b(error|warning)\b")
+
+RUST_BAD ="fn main() {\n    let v = vec![1, 2, 3];\n    let x = 5;\n    if v.len() == 0 { println!(\"empty\"); }\n}\n"
 RUST_CLEAN = "fn main() {\n    let v: Vec<String> = std::env::args().collect();\n    if v.is_empty() {\n        println!(\"empty\");\n    }\n}\n"
 
 
@@ -84,7 +91,7 @@ def check(name, cmd, cwd, expect=None, clean=False, needs=None, shell=False):
         return
     rc, out = run(cmd, cwd, shell)
     if clean:
-        ok = rc == 0
+        ok = rc == 0 and not DIAG.search(out)
     else:
         ok = rc != 0 and re.search(expect, out) is not None
     record(name, "ok" if ok else "FAIL", f"rc={rc} {out}")
@@ -105,7 +112,7 @@ def main():
     print(f"fixtures in {d}")
 
     print("== python.md")
-    ruff = ["ruff", "check", "--select", "E9,F", "--ignore", "F403,F405", "--output-format", "concise"]
+    ruff = ["ruff", "check", "--no-cache", "--select", "E9,F", "--ignore", "F403,F405", "--output-format", "concise"]
     check("ruff errors-only: undefined name", ruff + ["bad.py"], d, r"F821", needs=["ruff"])
     check("ruff errors-only: syntax", ruff + ["syntax.py"], d, r"invalid-syntax|E999", needs=["ruff"])
     check("ruff errors-only: star import is quiet", ruff + ["star.py"], d, clean=True, needs=["ruff"])
@@ -116,12 +123,16 @@ def main():
         check("pyflakes: clean", [PY, "-m", "pyflakes", "clean.py"], d, clean=True)
     else:
         record("pyflakes", "SKIP", "module not installed")
-    check("py_compile: syntax", [PY, "-m", "py_compile", "syntax.py"], d, r"SyntaxError")
-    check("py_compile: clean", [PY, "-m", "py_compile", "clean.py"], d, clean=True)
+    comp = [PY, "-c", "import sys; compile(open(sys.argv[1],'rb').read(), sys.argv[1], 'exec')"]
+    check("compile(): syntax", comp + ["syntax.py"], d, r"SyntaxError")
+    check("compile(): clean", comp + ["clean.py"], d, clean=True)
+    left = [x for x in ("__pycache__", ".ruff_cache") if os.path.exists(os.path.join(d, x))]
+    record("no __pycache__ or .ruff_cache left in the folder", "ok" if not left else "FAIL", str(left))
 
     print("== web.md")
     check("node --check: syntax", ["node", "--check", "syntax.js"], d, r"SyntaxError", needs=["node"])
     check("node --check: clean", ["node", "--check", "clean.js"], d, clean=True, needs=["node"])
+    check("node --check: clean .mjs", ["node", "--check", "clean.mjs"], d, clean=True, needs=["node"])
     if NPX and have("npx"):
         npx = ["npx.cmd" if WIN else "npx"]
         biome = npx + ["--yes", "@biomejs/biome@2", "lint", "--reporter=concise", "--max-diagnostics=none"]
@@ -131,7 +142,7 @@ def main():
         check("biome: css in html", biome + ["embedded.html"], d, r"noUnknownProperty")
         check("biome: js in html", biome + ["embedded.html"], d, r"noDuplicateObjectKeys")
         check("biome: json syntax", biome + ["bad.json"], d, r"parse")
-        check("biome: clean", biome + ["clean.js", "clean.css", "clean.json", "clean.html"], d, clean=True)
+        check("biome: clean", biome + ["clean.js", "clean.css", "clean.json", "clean.html", "jsonc/tsconfig.json"], d, clean=True)
         nv = run(["node", "--version"], d)[1].strip().lstrip("v").split(".")
         major, minor = int(nv[0]), int(nv[1])
         hv = "html-validate@11" if (major == 22 and minor >= 22) or (major == 24 and minor >= 8) or major > 24 else "html-validate@9"
@@ -152,14 +163,15 @@ def main():
         record("npx tools (biome, html-validate, tsc)", "SKIP", "run with --npx")
 
     print("== data.md")
-    jsonc = [PY, "-c", "import sys,json; json.load(open(sys.argv[1],encoding='utf-8'))"]
+    jsonc = [PY, "-c", "import sys,json; json.load(open(sys.argv[1],encoding='utf-8-sig'))"]
     check("json: syntax", jsonc + ["bad.json"], d, r"line 1 column")
     check("json: clean", jsonc + ["clean.json"], d, clean=True)
+    check("json: BOM is not an error", jsonc + ["bom.json"], d, clean=True)
     yl = ["yamllint", "-d", "relaxed", "-f", "parsable"]
     check("yamllint relaxed: duplicate key", yl + ["bad.yaml"], d, r"key-duplicates", needs=["yamllint"])
     check("yamllint relaxed: clean", yl + ["clean.yaml"], d, clean=True, needs=["yamllint"])
     if run([PY, "-c", "import yaml"], d)[0] == 0:
-        yc = [PY, "-c", "import sys,yaml; yaml.safe_load(open(sys.argv[1],encoding='utf-8'))"]
+        yc = [PY, "-c", "import sys,yaml; yaml.safe_load(open(sys.argv[1],encoding='utf-8-sig'))"]
         check("pyyaml: syntax", yc + ["syntax.yaml"], d, r"line \d+")
         check("pyyaml: clean", yc + ["clean.yaml"], d, clean=True)
         rc, _ = run(yc + ["bad.yaml"], d)
@@ -167,9 +179,10 @@ def main():
     else:
         record("pyyaml", "SKIP", "module not installed")
     check("actionlint: script injection", ["actionlint", "-oneline", ".github/workflows/bad.yml"], d, r"untrusted", needs=["actionlint"])
-    tc = [PY, "-c", "import sys,tomllib; tomllib.load(open(sys.argv[1],'rb'))"]
+    tc = [PY, "-c", "import sys,tomllib; tomllib.loads(open(sys.argv[1],encoding='utf-8-sig').read())"]
     check("tomllib: duplicate key", tc + ["bad.toml"], d, r"line 2")
     check("tomllib: clean", tc + ["clean.toml"], d, clean=True)
+    check("tomllib: BOM is not an error", tc + ["bom.toml"], d, clean=True)
 
     print("== shell.md")
     check("shellcheck: unquoted, cd", ["shellcheck", "-f", "gcc", "bad.sh"], d, r"SC2164", needs=["shellcheck"])
@@ -203,9 +216,9 @@ def main():
             run(["cargo", "new", "-q", "--vcs", "none", c], d)
             with open(os.path.join(c, "src", "main.rs"), "w", encoding="utf-8") as f:
                 f.write(src)
-        rc, out = run(["cargo", "clippy", "--message-format", "short"], os.path.join(d, "rs_bad"))
+        rc, out = run(["cargo", "clippy", "--all-targets", "--message-format", "short"], os.path.join(d, "rs_bad"))
         record("clippy: warnings with exit 0 (as documented)", "ok" if rc == 0 and "is_empty" in out else "FAIL", out)
-        rc, out = run(["cargo", "clippy", "--message-format", "short"], os.path.join(d, "rs_clean"))
+        rc, out = run(["cargo", "clippy", "--all-targets", "--message-format", "short"], os.path.join(d, "rs_clean"))
         record("clippy: clean", "ok" if rc == 0 and "warning" not in out else "FAIL", out)
     else:
         record("clippy", "SKIP", "cargo clippy not available")
