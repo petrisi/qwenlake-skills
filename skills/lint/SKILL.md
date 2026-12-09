@@ -27,9 +27,9 @@ For each file, use the first that applies:
 
 | Files | Default linter | Syntax check | Commands |
 |---|---|---|---|
-| .py | ruff, else pyflakes | `python -m py_compile` | references/python.md |
+| .py | ruff, else pyflakes | Python `compile()` | references/python.md |
 | .html | html-validate and biome | | references/web.md |
-| .js .mjs .cjs .jsx .ts .tsx .css | biome | `node --check` (.js) | references/web.md |
+| .js .mjs .cjs .jsx .ts .tsx .css | biome | `node --check` (.js .mjs .cjs) | references/web.md |
 | .json .yaml .yml .toml, GitHub workflows | biome (.json), yamllint, actionlint | Python json / yaml / tomllib | references/data.md |
 | .sh .bash | shellcheck | `bash -n` | references/shell.md |
 | .ps1 .psm1 | PSScriptAnalyzer | PowerShell parser | references/shell.md |

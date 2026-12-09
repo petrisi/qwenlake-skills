@@ -6,10 +6,13 @@ Biome (see references/web.md): `biome lint --reporter=concise <files>`.
 Syntax only:
 
 ```sh
-python -c "import sys,json; json.load(open(sys.argv[1],encoding='utf-8'))" <file>
+python -c "import sys,json; json.load(open(sys.argv[1],encoding='utf-8-sig'))" <file>
 ```
 
 No output means valid; on error the last line gives line and column.
+
+Files with comments (`tsconfig.json`, `.vscode/*.json`, `devcontainer.json`, `.jsonc`) are not
+plain JSON: use biome for them, never the Python check, and never delete the comments.
 
 ## YAML
 
@@ -25,7 +28,7 @@ yamllint -d relaxed -f parsable <files>
 Without yamllint, a syntax check with PyYAML (when installed). It does not report duplicate keys:
 
 ```sh
-python -c "import sys,yaml; yaml.safe_load(open(sys.argv[1],encoding='utf-8'))" <file>
+python -c "import sys,yaml; yaml.safe_load(open(sys.argv[1],encoding='utf-8-sig'))" <file>
 ```
 
 ## GitHub Actions workflows
@@ -41,7 +44,7 @@ actionlint -oneline .github/workflows/<file>.yml
 ## TOML
 
 ```sh
-python -c "import sys,tomllib; tomllib.load(open(sys.argv[1],'rb'))" <file>
+python -c "import sys,tomllib; tomllib.loads(open(sys.argv[1],encoding='utf-8-sig').read())" <file>
 ```
 
 Python 3.11+. No output means valid; the last line of an error gives line and column
