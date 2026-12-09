@@ -6,7 +6,7 @@ metadata:
   platforms: linux, windows
   tags: lint, linter, syntax error, static analysis, html validation, valid markup, accessibility, a11y, invalid json, invalid yaml, ruff, pyflakes, biome, html-validate, eslint, stylelint, oxlint, tsc, typescript, shellcheck, psscriptanalyzer, clippy, yamllint, actionlint, json, toml
   verified-linux: "2026-12-09"
-  verified-windows: "no"
+  verified-windows: "2026-12-09"
   sources: "Checked 2026-12-09 against releases and docs: ruff 0.17.6, Biome 2.6.10, html-validate 11.27 (and 9.7 on Node 20), ESLint 10.16, TypeScript 7.0.2, oxlint 1.97, ShellCheck 0.11/0.12, PSScriptAnalyzer 1.25.0, clippy (Rust stable), yamllint 1.37, actionlint 1.7.12; every command run on planted-bug files and on pages and scripts written by qwenlake sessions (tests/lint/run.py)"
 ---
 
