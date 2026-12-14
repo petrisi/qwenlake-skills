@@ -73,8 +73,23 @@ If the project already has its own libraries (rows with `${KIPRJMOD}` in its tab
 add the part to them instead: the footprint file into that `.pretty` folder, and the symbol
 block into that `.kicad_sym` before its last `)`. No table change is needed then. Otherwise, add one
 row to each of the project's `fp-lib-table` and `sym-lib-table`, before the closing
-`)`. Keep the existing rows. If a table file doesn't exist, create it with the first and last
-line shown here. The name (`lcsc`) must not clash with a library name already in use.
+`)`. Keep the existing rows. If a table file doesn't exist, create it exactly as shown, with
+the same first two lines and last line as KiCad 10's own tables. ERC and DRC show whether
+KiCad read it.
+
+The name (`lcsc`) must not already be used in the global or the project table. A project
+row with the same name overrides the global one, so every part using it would change. Check
+before adding:
+
+```sh
+G=~/.config/kicad/10.0; grep -h -o '(name "lcsc")' $G/fp-lib-table $G/sym-lib-table fp-lib-table sym-lib-table 2>/dev/null
+```
+
+```powershell
+$G = "$env:APPDATA\kicad\10.0"; Select-String -Path "$G\fp-lib-table","$G\sym-lib-table","fp-lib-table","sym-lib-table" -Pattern '(name "lcsc")' -SimpleMatch -ErrorAction SilentlyContinue
+```
+
+No output means the name is free.
 
 ```
 (fp_lib_table
@@ -102,9 +117,13 @@ Then fix up the files:
 
 ### LCSC parts with easyeda2kicad
 
-Install it in a virtual environment (`uv venv` + `uv pip install easyeda2kicad`, or
-`python -m venv` + `pip`). Run it **from the project folder**: `--project-relative` makes the 3D
-path relative to the current folder, not to the output.
+It is a third-party tool (AGPL, on PyPI): ask the user before installing it. Install it outside
+the project folder, as a uv tool (`uv tool install easyeda2kicad`; remove it with
+`uv tool uninstall easyeda2kicad`). If uv isn't available, use a virtual environment in a tools
+folder, never inside the project.
+
+Run it **from the project folder**: `--project-relative` makes the 3D path relative to the
+current folder, not to the output.
 
 ```sh
 cd <project> && mkdir -p lib
@@ -119,8 +138,17 @@ again for more parts adds to the same library; `--overwrite` replaces a part alr
 
 ## 4. Check before using it
 
-- Look at the footprint: `kicad-cli fp export svg -o <existing folder> <lib>.pretty`. The output
-  folder must exist, or it fails and still exits with 0. Open the SVG with your image tool.
+- Look at the footprint: export it to SVG in a temp folder and open the SVG with your image
+  tool. The folder must exist, or the export fails and still exits with 0.
+
+```sh
+R=$(mktemp -d); kicad-cli fp export svg -o "$R" lib/lcsc.pretty
+```
+
+```powershell
+$R = (New-Item -ItemType Directory (Join-Path $env:TEMP "kicad-$(Get-Random)")).FullName; & $kc fp export svg -o $R lib\lcsc.pretty
+```
+
 - Compare it with the datasheet's recommended land pattern:
   - pad count, pitch, pad size;
   - the exposed pad, if there is one;
