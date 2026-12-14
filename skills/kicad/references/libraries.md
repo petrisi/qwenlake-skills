@@ -32,6 +32,11 @@ Select-String -Path "$F\..\symbols\*.kicad_sym" -Pattern '"TPS62840' -List | For
 A standard package footprint is fine when its land pattern matches the datasheet's recommended
 one (pad count, pitch, pad size, exposed pad). Say which footprint you chose and why.
 
+Take the package (name, pin count, body size, pitch) from the datasheet or the maker's product
+page, never from memory: one chip number often comes in several packages, and remembered
+dimensions are often wrong. If you can't read the datasheet, say the package is unconfirmed and
+ask for it (or its PDF) before choosing a footprint.
+
 ## 2. Sources when the part is not in KiCad
 
 | Source | Account | How |
@@ -64,7 +69,10 @@ computer. Don't edit the global tables unless the user asks for a library in eve
 <project>/lib/<lib>.3dshapes/<Name>.step       3D models
 ```
 
-Add one row to each of the project's `fp-lib-table` and `sym-lib-table`, before the closing
+If the project already has its own libraries (rows with `${KIPRJMOD}` in its tables), you may
+add the part to them instead: the footprint file into that `.pretty` folder, and the symbol
+block into that `.kicad_sym` before its last `)`. No table change is needed then. Otherwise, add one
+row to each of the project's `fp-lib-table` and `sym-lib-table`, before the closing
 `)`. Keep the existing rows. If a table file doesn't exist, create it with the first and last
 line shown here. The name (`lcsc`) must not clash with a library name already in use.
 

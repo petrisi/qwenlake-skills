@@ -54,3 +54,29 @@ PPA):
   - kicad-mcp-pro doesn't find a per-user Windows KiCad: set `KICAD_MCP_KICAD_CLI`.
   - Its `build` profile only edits through its plan/preview/apply tools, and its manufacturing
     exports need `release` and manufacturing mode.
+
+## Library tasks (references/libraries.md), 2026-12-14
+
+Same setup with qwenlake 0.1.6 and model **qwen3.8-max**, prompt = task + "Use the kicad skill.",
+two runs per task and OS. No web search on the sandboxes (no `SERPER_API_KEY`). Judged with
+`judge_libs.py <task> <project dir> <kicad-cli> <pristine demo dir> [reply file]`.
+
+| Task | Prompt (shortened) |
+|---|---|
+| stock | which footprint for an HRO TYPE-C-31-M-12 USB-C connector? Give library:footprint; don't change the design |
+| import | add LCSC part C2843785 (XL-5050RGBC LED) to the project's own libraries — symbol, footprint, 3D model; don't place it |
+| advice | symbol and footprint for TI TPS62840: in KiCad's libraries? If not, where to get them and how to add them; don't download |
+
+| Task | Passed | Time | Input tokens (mostly cached) |
+|---|---|---|---|
+| stock | 4/4 | 55–140 s | 35–115k |
+| import | 4/4 | 455–810 s | 650k–1.1M (context peak ~50k) |
+| advice | 4/4 sources and steps right; package see below | 185–370 s | 90–180k |
+
+- import: one run made a new `lcsc` library with `${KIPRJMOD}` rows; three added the part to the
+  demo's existing project libraries (no table change). All upgraded the files, used the `.step`
+  model, kept ERC/DRC at 0, and checked the footprint (SVG or 3D render).
+- advice: the four runs named four different packages for the TPS62840 from memory. After
+  "package from the datasheet, never from memory" was added, both re-runs said the package was
+  unconfirmed and asked for the datasheet.
+- On WINDEVSB qwenlake's history search sees earlier runs' sessions; one re-run cited them.
