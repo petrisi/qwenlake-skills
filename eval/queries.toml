@@ -573,6 +573,15 @@ expect = "kicad"
 [[case]]
 query = "render a 3D picture of the circuit board"
 expect = "kicad"
+[[case]]
+query = "which footprint should I use for an SOT-23-5 LDO"
+expect = "kicad"
+[[case]]
+query = "get the footprint and symbol for LCSC part C2843785"
+expect = "kicad"
+[[case]]
+query = "I downloaded a SnapMagic zip for my sensor, add it to the project library"
+expect = "kicad"
 # near-misses for kicad
 [[case]]
 query = "design a 3D printed enclosure for the PCB"
