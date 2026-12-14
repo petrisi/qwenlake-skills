@@ -582,6 +582,9 @@ expect = "kicad"
 [[case]]
 query = "I downloaded a SnapMagic zip for my sensor, add it to the project library"
 expect = "kicad"
+[[case]]
+query = "make a simple PCB for a LoRa node with an nRF52 module and battery pads"
+expect = "kicad"
 # near-misses for kicad
 [[case]]
 query = "design a 3D printed enclosure for the PCB"

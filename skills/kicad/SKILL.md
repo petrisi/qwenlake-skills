@@ -48,8 +48,27 @@ library" on every part: read `references/install.md` (the global library tables 
    before.
 5. Report what changed, in which files, and the ERC/DRC counts before and after.
 
-New designs from scratch: start from a template or an existing project; laying out a whole
-board by text edits is slow and error-prone, so tell the user what is realistic.
+## A new board
+
+**Before starting, tell the user what is realistic.** You can write the schematic and place the
+parts. Routing every track by coordinates in text is slow and rarely converges; the KiCad GUI's
+interactive router does it in minutes. Agree on the scope and the first step with the user.
+
+Work in small steps. Each step ends with something the user can check, then wait for their go-ahead:
+
+1. **Facts, once.** Parts, footprints (KiCad's own first: `references/libraries.md`), pin
+   assignments. Write them to `notes.md` in the project. Later steps and sessions use the notes;
+   don't research again what they already hold.
+2. **Schematic.** Symbols, nets, ERC clean.
+3. **Placement.** Board outline and footprints with their pads' nets, no tracks. Alternatively,
+   the user runs "Update PCB from Schematic" (F8) in the GUI, which brings the footprints and
+   nets in for them. DRC: only unconnected items expected.
+4. **Routing, only if the user wants it from you.** A few nets at a time, DRC after each.
+
+After each step show the user: what changed, the ERC/DRC counts, and a render
+(`references/cli.md`). Check for lock files before every write: the user may have opened the
+project in KiCad meanwhile. Never generate a whole board, routing included, in one script. If
+the same problem survives two fixes, stop, show what you have and ask.
 
 ## Footprints, symbols and 3D models
 
