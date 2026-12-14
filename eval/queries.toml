@@ -541,3 +541,42 @@ expect = "playwright"
 [[case]]
 query = "convert this csv to json and filter the rows"
 expect = "data-wrangling"
+
+# kicad
+[[case]]
+query = "change R12 to 4.7k in my kicad project"
+expect = "kicad"
+[[case]]
+query = "run DRC on the board and fix what it finds"
+expect = "kicad"
+[[case]]
+query = "export gerbers and drill files for JLCPCB"
+expect = "kicad"
+[[case]]
+query = "install KiCad on this machine"
+expect = "kicad"
+[[case]]
+query = "mark the debug header as do not populate on the PCB"
+expect = "kicad"
+[[case]]
+query = "rename the net SDA to I2C_SDA in the schematic and board"
+expect = "kicad"
+[[case]]
+query = "swap the 0805 resistor footprint for 0603"
+expect = "kicad"
+[[case]]
+query = "make a BOM and pick and place file for assembly"
+expect = "kicad"
+[[case]]
+query = "kicad-cli says the footprint library is not found for every part"
+expect = "kicad"
+[[case]]
+query = "render a 3D picture of the circuit board"
+expect = "kicad"
+# near-misses for kicad
+[[case]]
+query = "design a 3D printed enclosure for the PCB"
+expect = "build123d"
+[[case]]
+query = "check the python script that generates the netlist for errors"
+expect = "lint"

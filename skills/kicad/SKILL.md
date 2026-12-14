@@ -4,8 +4,8 @@ description: KiCad 10 electronics design (EDA) - install KiCad, edit schematics 
 metadata:
   platforms: linux, windows
   tags: kicad, eda, pcb, schematic, kicad-cli, erc, drc, gerber, drill, bom, footprint, symbol, netlist, electronics, circuit board
-  verified-linux: "no"
-  verified-windows: "no"
+  verified-linux: "2026-12-14"
+  verified-windows: "2026-12-14"
   sources: "KiCad 10.0.8 (winget KiCad.KiCad) and 10.0.9 (ppa:kicad/kicad-10.0-releases), kicad-cli --help, the bundled pic_programmer demo; checked 2026-12-14"
 ---
 
