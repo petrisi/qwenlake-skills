@@ -59,6 +59,9 @@ kicad-cli pcb export step -o board.step project.kicad_pcb
 kicad-cli pcb render --side top -w 1600 --height 900 -o top.png project.kicad_pcb
 ```
 
+- `pcb export step` exits with code 2 when some 3D models could not be added (missing, or VRML
+  only); the STEP file is still written. Read the messages; `--subst-models` uses STEP models
+  in place of VRML ones where they exist.
 - `pcb render`: `--side top|bottom|left|right|front|back`, `--rotate '-45,0,45'` (isometric),
   `--quality high`. Works without a display. Parts show as bare pads when the 3D models are not
   installed (Linux package `kicad-packages3d`).
