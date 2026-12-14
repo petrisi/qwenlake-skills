@@ -1,6 +1,6 @@
 ---
 name: kicad
-description: KiCad 10 electronics design (EDA) - install KiCad, edit schematics (.kicad_sch) and PCB boards (.kicad_pcb), run ERC and DRC with kicad-cli, export Gerbers, drill files, BOM, pick-and-place, PDF/SVG, STEP and 3D PNG renders. Use for circuit boards, schematics, footprints, netlists, PCB fabrication files, or installing and repairing KiCad. Not for 3D mechanical CAD (build123d), SPICE-only work, or ordering boards.
+description: KiCad 10 electronics design (EDA) - install KiCad, edit schematics (.kicad_sch) and PCB boards (.kicad_pcb), run ERC and DRC with kicad-cli, export Gerbers, drill files, BOM, pick-and-place, PDF/SVG, STEP and 3D PNG renders, find footprints and symbols or add them from LCSC, SnapMagic or manufacturer libraries. Use for circuit boards, schematics, footprints, netlists, PCB fabrication files, or installing and repairing KiCad. Not for 3D mechanical CAD (build123d), SPICE-only work, or ordering boards.
 metadata:
   platforms: linux, windows
   tags: kicad, eda, pcb, schematic, kicad-cli, erc, drc, gerber, drill, bom, footprint, symbol, netlist, electronics, circuit board
@@ -50,6 +50,12 @@ library" on every part: read `references/install.md` (the global library tables 
 
 New designs from scratch: start from a template or an existing project; laying out a whole
 board by text edits is slow and error-prone, so tell the user what is realistic.
+
+## Footprints, symbols and 3D models
+
+Which footprint fits a part, a part KiCad doesn't have, or a downloaded library to add:
+`references/libraries.md`. Search KiCad's own libraries first; add other libraries to the
+project, not to the global tables.
 
 ## Outputs
 
