@@ -30,9 +30,14 @@ library" on every part: read `references/install.md` (the global library tables 
 
 ## Changing a design
 
-1. **Check first.** The KiCad GUI must not have these files open (it overwrites them on save).
-   Copy the project folder as a backup. Run ERC and DRC (commands in `references/cli.md`) and note
-   the counts: the design may already have violations.
+1. **Check first.**
+   - The KiCad GUI must not have the files open (it overwrites them on save): a lock file
+     `~<name>.kicad_pcb.lck` / `~<name>.kicad_sch.lck` next to them means it does, or that KiCad
+     crashed. Ask the user to close KiCad; never delete a lock file yourself.
+   - Back up: copy the project folder next to it (`<project>-backup`), not into it. Skip this
+     when the project is in git with no uncommitted changes.
+   - Run ERC and DRC (`references/cli.md`) and note the counts: the design may already have
+     violations.
 2. **Edit the text files directly.** Search for the part (`"Reference" "R18"`) or net and change
    only those lines; never rewrite or reformat a whole file. Formats and recipes:
    `references/editing.md`.

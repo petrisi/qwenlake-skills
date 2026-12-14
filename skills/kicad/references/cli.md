@@ -6,21 +6,34 @@
 
 ## ERC and DRC
 
+Write the reports outside the project, so they don't end up in the user's folder or git:
+
 ```sh
-kicad-cli sch erc --format json -o erc.json project.kicad_sch
-kicad-cli pcb drc --format json --schematic-parity -o drc.json project.kicad_pcb
+R=$(mktemp -d)
+kicad-cli sch erc --format json -o $R/erc.json project.kicad_sch
+kicad-cli pcb drc --format json --schematic-parity -o $R/drc.json project.kicad_pcb
+```
+
+```powershell
+$R = (New-Item -ItemType Directory (Join-Path $env:TEMP "kicad-$(Get-Random)")).FullName
+& $kc sch erc --format json -o $R\erc.json project.kicad_sch
+& $kc pcb drc --format json --schematic-parity -o $R\drc.json project.kicad_pcb
 ```
 
 - Both exit 0 even when they find violations; the console line says `Found N violations`.
   Add `--exit-code-violations` for exit code 5 when there are any.
-- Counts from the JSON (Python is installed with KiCad: Linux `python3`, Windows
-  `<KiCad>\10.0\bin\python.exe`, or any Python):
+- Counts from the JSON. Python: Linux `python3`; Windows `python` or `py` (`python3` there is
+  often the Microsoft Store stub), or KiCad's own `<KiCad>\10.0\bin\python.exe`:
 
 ```sh
-python3 -c "import json; d=json.load(open('erc.json')); v=[x for s in d['sheets'] for x in s['violations']]; print(len(v), 'ERC'); [print(x['severity'], x['type'], x['description']) for x in v[:20]]"
-python3 -c "import json; d=json.load(open('drc.json')); print(len(d['violations']), 'DRC,', len(d['unconnected_items']), 'unconnected,', len(d['schematic_parity']), 'parity'); [print(x['type'], x['description'], [i['description'] for i in x['items']]) for x in (d['violations']+d['unconnected_items']+d['schematic_parity'])[:20]]"
+python3 -c "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8')); v=[x for s in d['sheets'] for x in s['violations']]; print(len(v), 'ERC'); [print(x['severity'], x['type'], x['description']) for x in v[:20]]" $R/erc.json
+python3 -c "import json,sys; d=json.load(open(sys.argv[1],encoding='utf-8')); print(len(d['violations']), 'DRC,', len(d['unconnected_items']), 'unconnected,', len(d['schematic_parity']), 'parity'); [print(x['type'], x['description'], [i['description'] for i in x['items']]) for x in (d['violations']+d['unconnected_items']+d['schematic_parity'])[:20]]" $R/drc.json
 ```
 
+In PowerShell the same with `python` and `$R\erc.json` / `$R\drc.json`.
+
+- DRC also writes `<name>.kicad_prl` (KiCad's local view settings, usually git-ignored) into
+  the project folder.
 - `schematic_parity` lists differences between schematic and board: `net_conflict`
   (net renamed on one side only), `footprint_symbol_mismatch` (footprint, value or DNP flag),
   missing or extra parts.

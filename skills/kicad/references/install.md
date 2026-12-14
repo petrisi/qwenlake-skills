@@ -27,7 +27,9 @@ sudo apt-get install -y --no-install-recommends kicad kicad-symbols kicad-footpr
 - `--no-install-recommends` leaves out the 3D models (`kicad-packages3d`, 3.3 GB). Add it for
   realistic renders and STEP files with parts. `kicad-demos` has example projects.
 - Other distributions and Flatpak: kicad.org/download. Flatpak runs the CLI as
-  `flatpak run --command=kicad-cli org.kicad.KiCad`.
+  `flatpak run --command=kicad-cli org.kicad.KiCad`; its config, library tables, footprints and
+  demos are inside the Flatpak (config under `~/.var/app/org.kicad.KiCad/config/kicad`), not at
+  the paths below. This skill was not tested with Flatpak.
 
 ## Global library tables (needed once, also after an install)
 
@@ -46,7 +48,8 @@ New-Item -ItemType Directory -Force "$env:APPDATA\kicad\10.0" | Out-Null
 foreach ($t in 'fp-lib-table','sym-lib-table') { if (-not (Test-Path "$env:APPDATA\kicad\10.0\$t")) { Copy-Item "$k\share\kicad\template\$t" "$env:APPDATA\kicad\10.0\" } }
 ```
 
-Never overwrite existing tables: the user may have added libraries to them.
+Never overwrite existing tables: the user may have added libraries to them. (The first start of
+the KiCad GUI shows a "KiCad Setup" wizard; kicad-cli doesn't need it.)
 
 ## Verify
 
@@ -54,7 +57,7 @@ Copy a demo project and run the checks on it (Linux `/usr/share/kicad/demos`, Wi
 `<KiCad>\10.0\share\kicad\demos`):
 
 ```sh
-cp -r /usr/share/kicad/demos/pic_programmer /tmp/kicad-check && cd /tmp/kicad-check
+rm -rf /tmp/kicad-check && cp -r /usr/share/kicad/demos/pic_programmer /tmp/kicad-check && cd /tmp/kicad-check
 kicad-cli version
 kicad-cli sch erc -o erc.rpt pic_programmer.kicad_sch
 kicad-cli pcb drc --schematic-parity -o drc.rpt pic_programmer.kicad_pcb
