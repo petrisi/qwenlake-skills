@@ -41,7 +41,8 @@ In PowerShell the same with `python` and `$R\erc.json` / `$R\drc.json`.
 - Every part reports "does not include the footprint library" or "symbol library not found":
   the global library tables are missing, see `references/install.md`. Not the design's fault.
 - `--refill-zones --save-board`: refill copper zones and save the board (rewrites the zone
-  polygons in the file).
+  polygons in the file). Needed after moving pads, tracks or vias near a zone: without it,
+  DRC checks the old fill and reports `clearance` or `solder_mask_bridge` against the zone.
 
 ## Netlist, BOM, positions
 
