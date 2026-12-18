@@ -43,7 +43,10 @@ library" on every part: read `references/install.md` (the global library tables 
    `references/editing.md`.
 3. **Change the schematic and the board together.** kicad-cli cannot update the board from
    the schematic; a value, footprint, DNP flag or net name must be changed in both files.
-4. **Check again:** ERC, and DRC with `--schematic-parity`. Done only when the counts are not
+4. **Check again:** ERC, and DRC with `--schematic-parity`. If you moved a pad, track or via on a
+   board with copper zones, add `--refill-zones --save-board` to that DRC: the zone fill stored
+   in the file is stale, and DRC on it reports clearance and solder-mask errors that a refill
+   removes. kicad-cli can refill; don't leave it to the GUI. Done only when the counts are not
    higher than before and the parity list is empty. Fix what you broke; mention what was there
    before.
 5. Report what changed, in which files, and the ERC/DRC counts before and after.
