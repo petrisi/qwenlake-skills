@@ -2,7 +2,7 @@
 name: build123d
 description: Parametric CAD with build123d through the build123d-mcp MCP server - model parts (brackets, cases, enclosures), render views to PNG/SVG, measure, validate, export STL/STEP/3MF; install, upgrade and verify the server. Use for 3D modeling, mechanical parts, 3D-print design, CAD MCP work, or setting up and repairing build123d tooling. Not for slicing or printer control, 2D image editing, or general shell scripting.
 metadata:
-  tags: build123d, cad, mcp, opencascade, step, stl, 3d-printing, upgrade, install, uv
+  tags: build123d, cad, mcp, opencascade, step, stl, 3d-printing, fit, clearance, tolerance, upgrade, install, uv
   version: "1.0"
   sources: "PyPI JSON API (build123d 0.14.0, build123d-mcp 0.3.91, cadquery-ocp-novtk 8.0.1.1.0), build123d-mcp 0.3.91 source (server.py tool definitions, session.py helpers) and --help, github.com/pzfreo/build123d-mcp and github.com/gumyr/build123d releases; checked 2026-12-08"
   requires-bins: uv|pip
@@ -21,16 +21,25 @@ enclosures, cases, 3D-print components. The MCP server is **build123d-mcp**
 (github.com/pzfreo/build123d-mcp). For qwenlake MCP mechanics (approvals, trust,
 schemas) see the built-in skill `mcp`.
 
+For meshes without Python (3D prints, GLB assets with materials, quick shapes) where an
+exact STEP and true fillets are not needed, the `sculta` skill is lighter. For parts that will be
+printed, load `fdm-design` too (orientation, walls, overhangs, fits, inserts).
+
 **Not installed, out of date (upgrade), or broken? Read `references/install.md`** —
 latest versions from PyPI, install types, registration, full verification, troubleshooting.
 
 ## How the server runs in qwenlake
 
-`mcp.json` entry: stdio, absolute shim path, session lifetime:
+Register it in `mcp.json` (`qwenlake mcp paths` shows where; servers go under `mcpServers`):
+stdio, absolute shim path, session lifetime. Check with `qwenlake mcp servers`.
 
 ```json
-"build123d": { "command": "<abs path>/build123d-mcp", "lifetime": "session" }
+{ "mcpServers": {
+    "build123d": { "command": "<abs path>/build123d-mcp", "lifetime": "session" }
+} }
 ```
+
+If the file already exists, add the entry to its `mcpServers` object; keep the other servers.
 
 qwenlake starts it at first approved use; the CAD state (Python namespace,
 `current_shape`, `show()` registry, snapshots) survives across separate
@@ -39,8 +48,7 @@ qwenlake starts it at first approved use; the CAD state (Python namespace,
 
 The first call can be slow (kernel + worker startup; ~3 s on Linux, up to ~40 s on a
 cold Windows start). Pass `--timeout <s>` on every call that may be slow, e.g.
-`qwenlake mcp call --timeout 600 build123d execute -` (default 120 s; qwenlake 0.1.3 or later
-needed for a per-call --timeout on a session-held server, 0.1.2 kept the first call's).
+`qwenlake mcp call --timeout 600 build123d execute -` (default 120 s).
 The server also limits user code to 120 s by itself (`--exec-timeout`; raise it with
 `"args": ["--exec-timeout", "600"]` in the mcp.json entry). A timed-out call keeps running
 in the server: the next call waits for it and then sees its result — check `session_state`

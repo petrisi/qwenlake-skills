@@ -1,0 +1,5 @@
+units("mm")
+# Revolved vase 120 tall, 2 mm walls, 3 mm solid bottom, open top.
+_outer = revolve([(0, 0), (30, 0), (40, 45), (22, 100), (26, 120), (0, 120)], segs=96)
+_inner = revolve([(0, 3), (28, 3), (38, 45), (20, 100), (24, 121), (0, 121)], segs=96)
+vase = _outer | cut(_inner)

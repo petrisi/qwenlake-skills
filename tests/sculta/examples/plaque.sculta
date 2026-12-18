@@ -1,0 +1,4 @@
+units("mm")
+# 100 x 30 x 4 plate with bevelled corners and QWENLAKE raised 1.5 mm; text overlaps 0.2 mm to fuse.
+_text = text3d("QWENLAKE", height=12, depth=1.7) | align_z0(3.8)
+plaque = box(100, 30, 4, z0=0) | bevel(vertical, 4) | add(_text)

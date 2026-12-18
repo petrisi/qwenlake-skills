@@ -1,0 +1,13 @@
+units("mm")
+# 80 x 50 x 30 open box, 2 mm walls and floor, 4 mm corner bevel.
+# Posts overlap floor and walls by 0.5 mm so they fuse; 2.5 mm holes are blind (stop 4 mm above the floor).
+w = 80
+d = 50
+h = 30
+t = 2
+_xy = [(sx * (w / 2 - t - 2.5), sy * (d / 2 - t - 2.5)) for (sx, sy) in [(-1, -1), (1, -1), (-1, 1), (1, 1)]]
+_posts = [cyl(3, h - t - 2 + 0.5, at=(x, y, 0), z0=t - 0.5) for (x, y) in _xy]
+_bores = [cyl(1.25, 30, at=(x, y, 0), z0=t + 4) for (x, y) in _xy]
+enclosure = box(w, d, h, z0=0) | bevel(vertical, 4, segs=4) | shell(t, open_top=true) | add(_posts) | cut(_bores)
+floor_section = section(enclosure, 1)
+post_section = section(enclosure, 20)

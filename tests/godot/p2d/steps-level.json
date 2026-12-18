@@ -1,0 +1,6 @@
+[
+ {"at": 60, "expect": "Player:position:y", "gt": 450},
+ {"at": 60, "expect": "Player:position:y", "lt": 460},
+ {"at": 60, "expect": "Ground:tile_set:tile_size:x", "eq": 16},
+ {"at": 61, "shot": "SHOT_DIR/p2d-level.png"}
+]

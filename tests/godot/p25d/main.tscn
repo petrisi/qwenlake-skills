@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://hero.gd" id="1_hero"]
+[ext_resource type="Texture2D" path="res://hero.png" id="2_tex"]
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.35, 0.55, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="crate_mesh"]
+
+[sub_resource type="StandardMaterial3D" id="crate_mat"]
+albedo_color = Color(0.6, 0.4, 0.2, 1)
+
+[sub_resource type="CapsuleShape3D" id="hero_shape"]
+radius = 0.3
+height = 1.4
+
+[node name="Main" type="Node3D"]
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816497, 0.57735, -0.707107, -0.408248, 0.57735, 10, 10, 10)
+projection = 1
+size = 12.0
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 8, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("floor_shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("floor_mesh")
+surface_material_override/0 = SubResource("floor_mat")
+
+[node name="Crate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.5, -1)
+mesh = SubResource("crate_mesh")
+surface_material_override/0 = SubResource("crate_mat")
+
+[node name="Hero" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("1_hero")
+
+[node name="Shape" type="CollisionShape3D" parent="Hero"]
+shape = SubResource("hero_shape")
+
+[node name="Sprite" type="Sprite3D" parent="Hero"]
+pixel_size = 0.03
+billboard = 2
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("2_tex")

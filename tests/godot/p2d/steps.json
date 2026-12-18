@@ -1,0 +1,13 @@
+[
+ {"at": 40, "expect": "Player:position:y", "gt": 470},
+ {"at": 40, "press": "move_right"},
+ {"at": 100, "release": "move_right"},
+ {"at": 100, "expect": "Player:position:x", "gt": 300},
+ {"at": 101, "press": "jump"},
+ {"at": 103, "release": "jump"},
+ {"at": 112, "expect": "Player:position:y", "lt": 440},
+ {"at": 112, "expect": "/root/Game:jumps", "eq": 1},
+ {"at": 112, "shot": "SHOT_DIR/p2d-jump.png"},
+ {"at": 200, "expect": "Player:position:y", "gt": 470},
+ {"at": 200, "read": "Player:velocity"}
+]

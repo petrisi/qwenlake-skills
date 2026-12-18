@@ -1,0 +1,34 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="button_normal"]
+bg_color = Color(0.18, 0.2, 0.26, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="button_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.75, 0.2, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[resource]
+default_font_size = 24
+Button/styles/normal = SubResource("button_normal")
+Button/styles/hover = SubResource("button_normal")
+Button/styles/pressed = SubResource("button_normal")
+Button/styles/focus = SubResource("button_focus")
+Label/font_sizes/font_size = 24
+TitleLabel/base_type = &"Label"
+TitleLabel/font_sizes/font_size = 48

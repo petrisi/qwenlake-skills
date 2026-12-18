@@ -1,0 +1,13 @@
+[
+ {"at": 5, "expect": "Center/Box/Start:has_focus", "eq": true},
+ {"at": 5, "shot": "SHOT_DIR/pui-start.png"},
+ {"at": 6, "press": "ui_down"},
+ {"at": 7, "release": "ui_down"},
+ {"at": 8, "expect": "Center/Box/Options:has_focus", "eq": true},
+ {"at": 9, "press": "ui_accept"},
+ {"at": 10, "release": "ui_accept"},
+ {"at": 12, "expect": "Center/Box/Status:text", "eq": "Options"},
+ {"at": 13, "click": "Center/Box/Start"},
+ {"at": 15, "expect": "Center/Box/Status:text", "eq": "Started"},
+ {"at": 16, "shot": "SHOT_DIR/pui-after.png"}
+]

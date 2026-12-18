@@ -1,0 +1,8 @@
+[
+ {"at": 30, "expect": "Hero:position:y", "lt": 0.8},
+ {"at": 30, "press": "ui_right"},
+ {"at": 90, "release": "ui_right"},
+ {"at": 90, "expect": "Hero:position:x", "gt": 2.0},
+ {"at": 90, "expect": "Hero:position:z", "lt": -2.0},
+ {"at": 91, "shot": "SHOT_DIR/p25d.png"}
+]

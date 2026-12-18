@@ -1,0 +1,6 @@
+units("mm")
+# GLB asset: three parts with materials, exported together with --scene.
+base = cyl(40, 8, segs=64, z0=0) | bevel(top_rim, 2) | mat("walnut", color=(0.45, 0.28, 0.16), roughness=0.6)
+pole = cyl(4, 150, z0=8) | mat("brass", color=(0.85, 0.68, 0.32), metallic=1, roughness=0.3)
+# Open-ended shade: revolve a closed ring profile (first point repeated at the end).
+shade = revolve([(60, 120), (30, 190), (27, 190), (57, 120), (60, 120)], segs=64) | mat("linen", color=(0.95, 0.92, 0.85), double_sided=true)

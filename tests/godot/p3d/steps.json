@@ -1,0 +1,8 @@
+[
+ {"at": 30, "expect": "Player:is_on_floor", "eq": true},
+ {"at": 30, "read": "Player:position"},
+ {"at": 30, "press": "forward"},
+ {"at": 90, "release": "forward"},
+ {"at": 90, "expect": "Player:position:z", "lt": -4.0},
+ {"at": 91, "shot": "SHOT_DIR/p3d.png"}
+]
